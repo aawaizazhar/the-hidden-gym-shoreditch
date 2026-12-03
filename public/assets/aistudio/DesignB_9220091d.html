@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Hidden Gym — A hidden gym in plain sight · London SE1</title>
+<meta name="description" content="An independent gym two minutes from London Bridge. Strength floor, classes, martial arts and therapies. No contracts, no joining fees, no admin fees.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --paper:#F3F1EA;
+  --ink:#16150F;
+  --muted:#6E6A5E;
+  --line:rgba(22,21,15,.18);
+  --accent:#E44E12;
+  --serif:"Fraunces",Georgia,serif;
+  --sans:"Archivo",Helvetica,Arial,sans-serif;
+  --mono:"IBM Plex Mono","Courier New",monospace;
+  --pad:clamp(20px,4vw,48px);
+  --max:1400px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+::selection{background:var(--accent);color:var(--paper)}
+img{display:block;width:100%;height:100%;object-fit:cover}
+a{color:inherit;text-decoration:none}
+ul{list-style:none}
+em{font-style:italic}
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.wrap{max-width:var(--max);margin:0 auto;padding-inline:var(--pad)}
+
+/* paper grain */
+.grain{position:fixed;inset:0;z-index:80;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ============ MASTHEAD ============ */
+.masthead{position:sticky;top:0;z-index:70;background:var(--paper);border-bottom:1px solid var(--line)}
+.masthead__meta{display:flex;justify-content:space-between;gap:16px;padding:8px var(--pad);border-bottom:1px solid var(--line);color:var(--muted)}
+.masthead__main{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:14px var(--pad)}
+.wordmark{font-family:var(--serif);font-weight:600;font-size:21px;letter-spacing:-.01em;white-space:nowrap}
+.wordmark b{color:var(--accent);font-weight:600}
+nav{display:flex;gap:26px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;position:relative;padding:4px 0}
+nav a i{font-style:normal;color:var(--accent);margin-right:4px}
+nav a::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:1px;background:var(--ink);transform:scaleX(0);transform-origin:right;transition:transform .35s cubic-bezier(.2,.65,.2,1)}
+nav a:hover::after{transform:scaleX(1);transform-origin:left}
+.masthead__cta{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--ink);padding:9px 16px;transition:background .3s,color .3s;white-space:nowrap}
+.masthead__cta:hover{background:var(--ink);color:var(--paper)}
+
+/* ============ COVER ============ */
+.cover{padding:clamp(56px,9vw,120px) 0 clamp(48px,7vw,88px)}
+.cover__kicker{display:flex;justify-content:space-between;gap:16px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:clamp(28px,4vw,56px)}
+.cover h1{font-family:var(--serif);font-weight:400;font-size:clamp(3rem,10.5vw,9rem);line-height:.98;letter-spacing:-.02em}
+.cover h1 em{font-weight:340}
+.cover h1 .ast{color:var(--accent)}
+.lines .line{display:block;overflow:hidden}
+.lines .line>span{display:inline-block;transform:translateY(112%);transition:transform 1s cubic-bezier(.2,.65,.2,1)}
+.lines.in .line:nth-child(2)>span{transition-delay:.12s}
+.lines.in .line>span{transform:translateY(0)}
+.cover__grid{display:grid;grid-template-columns:minmax(0,46ch) 1fr;gap:clamp(32px,5vw,80px);align-items:end;margin-top:clamp(32px,5vw,72px)}
+.standfirst{font-size:clamp(1.05rem,1.5vw,1.3rem);line-height:1.55}
+.standfirst strong{font-weight:600}
+.cover__fig{aspect-ratio:4/3;overflow:hidden;max-width:560px;justify-self:end;width:100%}
+.cover__fig img{filter:grayscale(1) contrast(1.08);animation:breathe 22s ease-in-out infinite alternate}
+@keyframes breathe{from{transform:scale(1)}to{transform:scale(1.08) translate(-1.5%,1%)}}
+.cover__figcap{display:flex;justify-content:space-between;color:var(--muted);margin-top:10px}
+
+/* ============ TICKER ============ */
+.ticker{border-block:1px solid var(--line);overflow:hidden;padding:11px 0}
+.ticker__track{display:flex;width:max-content;animation:tick 30s linear infinite}
+.ticker span{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;padding-right:2.6em;white-space:nowrap}
+.ticker b{color:var(--accent);font-weight:400}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* ============ SECTION SHELL ============ */
+section{padding:clamp(72px,10vw,140px) 0}
+.kicker{display:flex;align-items:center;gap:18px;margin-bottom:clamp(36px,5vw,72px)}
+.kicker .no{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--accent)}
+.kicker .t{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.kicker::after{content:"";flex:1;height:1px;background:var(--line)}
+h2{font-family:var(--serif);font-weight:400;font-size:clamp(2.1rem,4.6vw,3.9rem);line-height:1.05;letter-spacing:-.015em}
+[data-reveal]{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.65,.2,1)}
+[data-reveal].in{opacity:1;transform:none}
+
+/* ============ 01 ETHOS ============ */
+.ethos{display:grid;grid-template-columns:minmax(200px,320px) 1fr;gap:clamp(32px,5vw,80px)}
+.ethos__left{position:sticky;top:110px;align-self:start}
+.ethos__left p{color:var(--muted);margin-top:14px;max-width:26ch}
+.lede{font-family:var(--serif);font-size:clamp(1.5rem,3vw,2.5rem);line-height:1.28;letter-spacing:-.01em}
+.lede em{color:var(--accent)}
+.ethos__body p+p{margin-top:1.2em}
+.ethos__body .body{color:var(--muted);max-width:62ch;margin-top:clamp(24px,3vw,40px)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);margin-top:clamp(36px,5vw,64px)}
+.stats div{padding:22px 18px 4px 0;border-right:1px solid var(--line)}
+.stats div:last-child{border-right:0}
+.stats b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(1.8rem,3.4vw,3rem);line-height:1}
+.stats b i{font-style:normal;color:var(--accent)}
+.stats span{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* ============ 02 INDEX ============ */
+.rows{border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:70px 1fr auto 44px;align-items:center;gap:18px;padding:clamp(22px,3vw,34px) 10px;border-top:1px solid var(--line);position:relative;transition:background .35s,color .35s;cursor:pointer}
+.row h3{font-family:var(--serif);font-weight:400;font-size:clamp(1.5rem,3.2vw,2.5rem);letter-spacing:-.01em}
+.row p{grid-column:2;color:var(--muted);max-width:52ch;font-size:.95rem;margin-top:4px}
+.row .idx,.row .tag{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.row .idx{color:var(--accent)}
+.row .arr{font-family:var(--serif);font-size:1.4rem;justify-self:end;transition:transform .35s}
+.row:hover{background:var(--ink);color:var(--paper)}
+.row:hover p{color:rgba(243,241,234,.65)}
+.row:hover .arr{transform:translateX(6px);color:var(--accent)}
+.row__preview{position:absolute;right:14%;top:50%;width:190px;aspect-ratio:3/4;overflow:hidden;z-index:3;pointer-events:none;opacity:0;transform:translateY(-46%) rotate(4deg) scale(.92);transition:opacity .4s,transform .45s cubic-bezier(.2,.65,.2,1);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.row__preview img{filter:grayscale(1) contrast(1.1)}
+.row:hover .row__preview{opacity:1;transform:translateY(-50%) rotate(-2deg) scale(1)}
+@media (hover:none){.row__preview{display:none}}
+
+/* ============ 03 MEMBERSHIPS ============ */
+.plans__head{display:grid;grid-template-columns:1fr minmax(0,38ch);gap:clamp(24px,4vw,64px);align-items:end;margin-bottom:clamp(40px,5vw,72px)}
+.plans__head p{color:var(--muted)}
+.plans__head p b{color:var(--ink);font-weight:600}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line)}
+.plan{padding:clamp(28px,3.4vw,44px) clamp(20px,2.6vw,36px);border-left:1px solid var(--line);position:relative;display:flex;flex-direction:column;gap:22px}
+.plan:first-child{border-left:0}
+.plan .name{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+.plan .price{font-family:var(--serif);font-weight:400;font-size:clamp(2.8rem,4.6vw,4.4rem);line-height:1;letter-spacing:-.02em}
+.plan .price sup{font-size:.4em;top:-.9em;position:relative;margin-right:2px}
+.plan .price span{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-left:6px}
+.plan ul{font-family:var(--mono);font-size:12px;letter-spacing:.06em;line-height:2.2;color:var(--muted)}
+.plan ul li::before{content:"+";color:var(--accent);margin-right:10px}
+.plan ul li.no::before{content:"–";color:var(--muted)}
+.plan a{margin-top:auto;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid var(--ink);align-self:flex-start;padding-bottom:4px;transition:color .3s,border-color .3s}
+.plan a:hover{color:var(--accent);border-color:var(--accent)}
+.plan--flag{background:var(--ink);color:var(--paper)}
+.plan--flag .price span,.plan--flag ul{color:rgba(243,241,234,.6)}
+.plan--flag .tag{position:absolute;top:14px;right:16px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.plan--flag a{border-color:var(--paper)}
+.plan--flag a:hover{color:var(--accent);border-color:var(--accent)}
+.passes{margin-top:clamp(36px,4vw,56px);display:flex;flex-direction:column;gap:14px}
+.tocline{display:flex;align-items:baseline;font-family:var(--mono);font-size:12px;letter-spacing:.08em}
+.tocline .dots{flex:1;border-bottom:1px dotted var(--line);margin:0 12px;transform:translateY(-3px)}
+.tocline .free{color:var(--accent)}
+
+/* ============ 04 LETTERS ============ */
+.letters__note{color:var(--muted);margin:-24px 0 clamp(36px,5vw,64px)}
+.letters{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,4vw,64px) clamp(32px,5vw,72px)}
+.letter{border-top:1px solid var(--ink);padding-top:22px;position:relative}
+.letter::before{content:"“";font-family:var(--serif);font-size:3rem;line-height:0;color:var(--accent);position:absolute;top:34px;left:0}
+.letter blockquote{font-family:var(--serif);font-size:clamp(1.3rem,2.2vw,1.8rem);line-height:1.3;letter-spacing:-.01em;padding-left:2.2rem}
+.letter--lead{grid-column:1/-1}
+.letter--lead blockquote{font-size:clamp(1.8rem,4vw,3.2rem);font-style:italic;padding-left:3.4rem}
+.letter--lead::before{font-size:5rem;top:52px}
+.letter cite{display:block;font-family:var(--mono);font-style:normal;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:18px;padding-left:2.2rem}
+.letter--lead cite{padding-left:3.4rem}
+
+/* ============ 05 VISIT ============ */
+.visit{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,96px)}
+.address{font-family:var(--mono);font-size:12px;letter-spacing:.1em;line-height:2.1;text-transform:uppercase;margin:26px 0 36px;color:var(--muted)}
+.address b{color:var(--ink);font-weight:500}
+.hours div{display:flex;justify-content:space-between;padding:12px 2px;border-top:1px solid var(--line);font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.hours div:last-child{border-bottom:1px solid var(--line)}
+.contactlinks{margin-top:30px;display:flex;flex-direction:column;gap:6px}
+.contactlinks a{font-family:var(--serif);font-size:clamp(1.2rem,2vw,1.6rem);font-style:italic;width:fit-content;border-bottom:1px solid var(--line);transition:color .3s,border-color .3s}
+.contactlinks a:hover{color:var(--accent);border-color:var(--accent)}
+.passform{align-self:start;border-top:1px solid var(--ink);padding-top:26px}
+.passform h3{font-family:var(--serif);font-weight:400;font-size:clamp(1.6rem,2.6vw,2.2rem);margin-bottom:26px}
+.passform label{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:22px 0 0}
+.passform input{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0;font:400 17px var(--sans);color:var(--ink)}
+.passform input:focus{outline:none;border-color:var(--ink)}
+.passform button{margin-top:34px;background:none;border:0;cursor:pointer;font-family:var(--serif);font-style:italic;font-size:clamp(1.3rem,2.2vw,1.7rem);display:inline-flex;gap:12px;align-items:baseline;border-bottom:1px solid var(--ink);padding-bottom:5px;transition:color .3s,border-color .3s}
+.passform button:hover{color:var(--accent);border-color:var(--accent)}
+.formdone{font-family:var(--serif);font-style:italic;font-size:1.5rem;line-height:1.4}
+.formdone b{color:var(--accent);font-weight:400}
+
+/* ============ FOOTER ============ */
+footer{border-top:1px solid var(--line);padding:clamp(56px,7vw,96px) 0 28px}
+.foot__mark{font-family:var(--serif);font-weight:400;font-size:clamp(3rem,11vw,10rem);line-height:.95;letter-spacing:-.02em}
+.foot__mark b{color:var(--accent);font-weight:400}
+.foot__fn{color:var(--muted);margin:14px 0 clamp(40px,5vw,72px)}
+.foot__grid{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;padding-bottom:clamp(40px,5vw,64px)}
+.foot__grid h4{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+.foot__grid a,.foot__grid p{display:block;font-size:.95rem;line-height:2;color:var(--muted)}
+.foot__grid a{width:fit-content;border-bottom:1px solid transparent;transition:color .3s,border-color .3s}
+.foot__grid a:hover{color:var(--accent);border-color:var(--accent)}
+.foot__base{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:22px;color:var(--muted)}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:960px){
+  .cover__grid,.ethos,.visit,.letters{grid-template-columns:1fr}
+  .ethos__left{position:static}
+  .cover__fig{justify-self:start;max-width:100%}
+  .plans{grid-template-columns:1fr}
+  .plan{border-left:0;border-top:1px solid var(--line)}
+  .plan:first-child{border-top:0}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stats div:nth-child(2){border-right:0}
+  .stats div{border-bottom:1px solid var(--line)}
+  .stats div:nth-child(3),.stats div:nth-child(4){border-bottom:0}
+  .foot__grid{grid-template-columns:repeat(2,1fr)}
+  .plans__head{grid-template-columns:1fr}
+}
+@media (max-width:720px){
+  .masthead__meta span:nth-child(2){display:none}
+  .row{grid-template-columns:44px 1fr 30px}
+  .row .tag{display:none}
+  .row p{grid-column:1/-1}
+}
+
+/* ============ REDUCED MOTION ============ */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  [data-reveal],.lines .line>span{opacity:1!important;transform:none!important}
+}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- MASTHEAD -->
+<header class="masthead">
+  <div class="masthead__meta mono">
+    <span>Lion Court, 28 Magdalen St, SE1</span>
+    <span>Independent · Est. London Bridge</span>
+    <span>No contracts · No joining fees</span>
+  </div>
+  <div class="masthead__main">
+    <a class="wordmark" href="#top">The Hidden Gym<b>*</b></a>
+    <nav aria-label="Primary">
+      <a href="#ethos"><i>01</i>Ethos</a>
+      <a href="#training"><i>02</i>Training</a>
+      <a href="#memberships"><i>03</i>Memberships</a>
+      <a href="#letters"><i>04</i>Letters</a>
+      <a href="#visit"><i>05</i>Visit</a>
+    </nav>
+    <a class="masthead__cta" href="#visit">Free day pass</a>
+  </div>
+</header>
+
+<!-- COVER -->
+<section class="cover wrap" id="top">
+  <div class="cover__kicker mono">
+    <span>Vol. 01 — A unique gym in London SE1</span>
+    <span>51.5031° N, 0.0843° W</span>
+  </div>
+  <h1 class="lines" data-lines>
+    <span class="line"><span>Hidden by name,</span></span>
+    <span class="line"><span><em>never</em> by nature<span class="ast">.</span></span></span>
+  </h1>
+  <div class="cover__grid">
+    <p class="standfirst" data-reveal>An independent gym two minutes from London Bridge. A serious strength floor, forty-plus classes, martial arts and proper therapies under one roof — <strong>no contracts, no joining fees, no admin fees.</strong></p>
+    <figure data-reveal>
+      <div class="cover__fig"><img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1600&auto=format&fit=crop" alt="The gym floor at The Hidden Gym"></div>
+      <figcaption class="cover__figcap mono"><span>Fig. 01 — The floor, Lion Court</span><span>SE1</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker__track">
+    <span>No contracts <b>✳</b> No joining fees <b>✳</b> No admin fees <b>✳</b> First day free <b>✳</b> Two minutes from London Bridge <b>✳</b> Open seven days <b>✳</b></span>
+    <span>No contracts <b>✳</b> No joining fees <b>✳</b> No admin fees <b>✳</b> First day free <b>✳</b> Two minutes from London Bridge <b>✳</b> Open seven days <b>✳</b></span>
+  </div>
+</div>
+
+<!-- 01 ETHOS -->
+<section id="ethos" class="wrap">
+  <div class="kicker"><span class="no">01</span><span class="t">Ethos</span></div>
+  <div class="ethos">
+    <div class="ethos__left">
+      <h2 data-reveal>The Cheers bar<br>of gyms<em>.</em></h2>
+      <p class="mono">What a member said. We couldn't put it better.</p>
+    </div>
+    <div class="ethos__body">
+      <p class="lede" data-reveal>A room where the coaches know your name, your last lift and your bad knee — hidden in plain sight at Lion Court, between the bridges.</p>
+      <div class="body" data-reveal>
+        <p>We built the gym we couldn't find: serious equipment and serious coaching, without the mirrors-and-menus attitude. Train alone, join a class, learn a martial art — or get patched up by our in-house therapists when life lands on you.</p>
+        <p>Every membership rolls month to month. Leave whenever. Stay because you want to. Most stay for years.</p>
+      </div>
+      <div class="stats" data-reveal>
+        <div><b>0</b><span>Contracts, ever</span></div>
+        <div><b>40<i>+</i></b><span>Classes a month</span></div>
+        <div><b>5</b><span>Disciplines, one roof</span></div>
+        <div><b>2</b><span>Min from London Bridge</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 TRAINING INDEX -->
+<section id="training" class="wrap">
+  <div class="kicker"><span class="no">02</span><span class="t">Training &amp; Therapies — Index</span></div>
+  <h2 style="margin-bottom:clamp(36px,5vw,64px)" data-reveal>Five ways<br>to <em>work</em> it.</h2>
+  <ul class="rows">
+    <li class="row" data-reveal>
+      <span class="idx">N°01</span>
+      <div><h3>Strength Floor</h3><p>Free weights, plates, racks and room to think. Open across staffed hours, every day of the week.</p></div>
+      <span class="tag">Gym</span><span class="arr">→</span>
+      <figure class="row__preview"><img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=800&auto=format&fit=crop" alt=""></figure>
+    </li>
+    <li class="row" data-reveal>
+      <span class="idx">N°02</span>
+      <div><h3>Classes</h3><p>Strength, conditioning, yoga and mobility — small rooms, real coaching, no performance.</p></div>
+      <span class="tag">Timetable</span><span class="arr">→</span>
+      <figure class="row__preview"><img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?q=80&w=800&auto=format&fit=crop" alt=""></figure>
+    </li>
+    <li class="row" data-reveal>
+      <span class="idx">N°03</span>
+      <div><h3>Martial Arts</h3><p>Karate, kickboxing and more with our resident clubs. Kids to adults, white belt to black.</p></div>
+      <span class="tag">Club nights</span><span class="arr">→</span>
+      <figure class="row__preview"><img src="https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?q=80&w=800&auto=format&fit=crop" alt=""></figure>
+    </li>
+    <li class="row" data-reveal>
+      <span class="idx">N°04</span>
+      <div><h3>Personal Training</h3><p>One-to-one coaching that starts where you are — not where Instagram is.</p></div>
+      <span class="tag">1 : 1</span><span class="arr">→</span>
+      <figure class="row__preview"><img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=800&auto=format&fit=crop" alt=""></figure>
+    </li>
+    <li class="row" data-reveal>
+      <span class="idx">N°05</span>
+      <div><h3>Therapies</h3><p>Physiotherapy, osteopathy and pain &amp; mobility, in-house. Fix it, then train it.</p></div>
+      <span class="tag">In-house</span><span class="arr">→</span>
+      <figure class="row__preview"><img src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?q=80&w=800&auto=format&fit=crop" alt=""></figure>
+    </li>
+  </ul>
+</section>
+
+<!-- 03 MEMBERSHIPS -->
+<section id="memberships" class="wrap">
+  <div class="kicker"><span class="no">03</span><span class="t">Memberships — The Ledger</span></div>
+  <div class="plans__head">
+    <h2 data-reveal>Pay monthly.<br>Stay <em>freely</em>.</h2>
+    <p data-reveal><b>No joining fees. No minimum contract. No admin fees.</b> Rolling month to month, cancel anytime. The only lock-in is the good kind.</p>
+  </div>
+  <div class="plans" data-reveal>
+    <article class="plan">
+      <span class="name">Gym + Classes</span>
+      <div class="price"><sup>£</sup>35<span>/ month</span></div>
+      <ul>
+        <li>Strength floor, all staffed hours</li>
+        <li>Every class on the timetable</li>
+        <li class="no">Martial arts</li>
+      </ul>
+      <a href="#visit">Join →</a>
+    </article>
+    <article class="plan">
+      <span class="name">Full — Single Martial Art</span>
+      <div class="price"><sup>£</sup>60<span>/ month</span></div>
+      <ul>
+        <li>Strength floor, all staffed hours</li>
+        <li>Every class on the timetable</li>
+        <li>One martial art, all levels</li>
+      </ul>
+      <a href="#visit">Join →</a>
+    </article>
+    <article class="plan plan--flag">
+      <span class="tag">Most taken ✳</span>
+      <span class="name">Full — All Martial Arts</span>
+      <div class="price"><sup>£</sup>75<span>/ month</span></div>
+      <ul>
+        <li>Strength floor, all staffed hours</li>
+        <li>Every class on the timetable</li>
+        <li>All martial arts, all clubs</li>
+      </ul>
+      <a href="#visit">Join →</a>
+    </article>
+  </div>
+  <div class="passes" data-reveal>
+    <div class="tocline"><span>Flexi Pass — ten visits, gym + classes</span><span class="dots"></span><span>£40</span></div>
+    <div class="tocline"><span>Day Pass — one visit, everything</span><span class="dots"></span><span>£10</span></div>
+    <div class="tocline"><span>First visit — come and look around</span><span class="dots"></span><span class="free">Free</span></div>
+  </div>
+</section>
+
+<!-- 04 LETTERS -->
+<section id="letters" class="wrap">
+  <div class="kicker"><span class="no">04</span><span class="t">Letters to the Gym</span></div>
+  <p class="letters__note mono" data-reveal>Unedited, from our members. Lightly censored where the feeling was strong.</p>
+  <div class="letters">
+    <figure class="letter letter--lead" data-reveal>
+      <blockquote>This gym is the Cheers bar of all gyms. I love it.</blockquote>
+      <cite>— Suzy Harris, Member</cite>
+    </figure>
+    <figure class="letter" data-reveal>
+      <blockquote>The Hidden Gym is banging.</blockquote>
+      <cite>— Mick McIntyre, Member</cite>
+    </figure>
+    <figure class="letter" data-reveal>
+      <blockquote>Great classes, fantastic trainers and the best atmosphere.</blockquote>
+      <cite>— Paola Galan, Member</cite>
+    </figure>
+    <figure class="letter" data-reveal>
+      <blockquote>Thanks for a F…..g awesome gym.</blockquote>
+      <cite>— Dominic Woodman, Member</cite>
+    </figure>
+    <figure class="letter" data-reveal>
+      <blockquote>Come on down and join us. Hope to see you soon.</blockquote>
+      <cite>— The management, still waiting by the door</cite>
+    </figure>
+  </div>
+</section>
+
+<!-- 05 VISIT -->
+<section id="visit" class="wrap">
+  <div class="kicker"><span class="no">05</span><span class="t">Visit — Between the Bridges</span></div>
+  <div class="visit">
+    <div>
+      <h2 data-reveal>Come and<br><em>find</em> us.</h2>
+      <p class="address" data-reveal><b>Lion Court</b><br>28 Magdalen Street<br>London SE1 2EN<br>2 min from London Bridge · 5 min from Tower Bridge</p>
+      <div class="hours" data-reveal>
+        <div><span>Mon – Fri</span><span>06:30 – 21:00</span></div>
+        <div><span>Saturday</span><span>09:00 – 17:00</span></div>
+        <div><span>Sunday</span><span>09:30 – 15:30</span></div>
+      </div>
+      <div class="contactlinks" data-reveal>
+        <a href="tel:+442074035979">020 7403 5979</a>
+        <a href="mailto:manager@hiddengym.co.uk">manager@hiddengym.co.uk</a>
+      </div>
+    </div>
+    <form class="passform" data-reveal id="passform">
+      <h3>Claim a free day pass.</h3>
+      <label for="fn">First name</label>
+      <input id="fn" name="name" type="text" autocomplete="given-name" required>
+      <label for="fe">Email</label>
+      <input id="fe" name="email" type="email" autocomplete="email" required>
+      <button type="submit">Claim the pass <span>→</span></button>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <p class="foot__mark">The Hidden Gym<b>*</b></p>
+    <p class="foot__fn mono">*not so hidden anymore.</p>
+    <div class="foot__grid">
+      <div><h4>Explore</h4><a href="#ethos">Ethos</a><a href="#training">Training</a><a href="#memberships">Memberships</a><a href="#letters">Letters</a><a href="#visit">Visit</a></div>
+      <div><h4>Training</h4><a href="#training">Strength floor</a><a href="#training">Classes</a><a href="#training">Martial arts</a><a href="#training">Personal training</a><a href="#training">Therapies</a></div>
+      <div><h4>Contact</h4><p>Lion Court, 28 Magdalen St<br>London SE1 2EN</p><a href="tel:+442074035979">020 7403 5979</a><a href="mailto:manager@hiddengym.co.uk">manager@hiddengym.co.uk</a></div>
+      <div><h4>Elsewhere</h4><a href="#" rel="noopener">Instagram</a><a href="#" rel="noopener">Facebook</a><a href="#" rel="noopener">TikTok</a></div>
+    </div>
+    <div class="foot__base mono">
+      <span>© 2026 The Hidden Gym — Made in SE1</span>
+      <span>No contracts. No hidden fees.</span>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Line-mask + fade reveals
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+}), {threshold:.18});
+document.querySelectorAll('[data-reveal],[data-lines]').forEach(el => io.observe(el));
+
+// Day-pass form
+document.getElementById('passform').addEventListener('submit', e => {
+  e.preventDefault();
+  e.target.innerHTML = '<p class="formdone">See you on the floor<b>.</b><br>Check your inbox — your day pass is on its way.</p>';
+});
+</script>
+</body>
+</html>

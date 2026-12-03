@@ -1,0 +1,8 @@
+{
+  "name": "The Hidden Gym",
+  "description": "An independent gym two minutes from London Bridge. Strength floor, classes, martial arts and therapies. No contracts, no joining fees, no admin fees.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
