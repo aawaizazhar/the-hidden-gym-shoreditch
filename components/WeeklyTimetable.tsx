@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   AlertCircle,
   ArrowRight,
@@ -10,6 +10,7 @@ import {
   RotateCcw,
   X,
 } from 'lucide-react';
+import ConfirmDialog from '@/components/ConfirmDialog';
 import {
   DAYS_ORDER,
   PLANNER_EXAMPLES,
@@ -19,6 +20,7 @@ import {
   type DayOfWeek,
   type DisciplineCategory,
 } from '@/data/gymData';
+import { scrollToSection } from '@/lib/scroll';
 
 interface PlannedSessionItem {
   session: ClassSession;
@@ -56,6 +58,10 @@ export default function WeeklyTimetable({
   const [planResult, setPlanResult] = useState<TimetablePlanResult | null>(
     null
   );
+  const [appliedPlan, setAppliedPlan] = useState(false);
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+  const isSubmittingRef = useRef(false);
+  const plannerInputRef = useRef<HTMLInputElement>(null);
 
   const filteredSessions = useMemo(() => {
     return TIMETABLE_SESSIONS.filter((session) => {
@@ -79,24 +85,38 @@ export default function WeeklyTimetable({
     ).length;
   }, [filteredSessions, planResult]);
 
-  const requestPlan = async (queryText: string) => {
-    const trimmed = queryText.trim();
+  const validatePrompt = (text: string): string | null => {
+    const trimmed = text.trim();
     if (trimmed.length < 6) {
+      return 'Tell us a little more about your goals or free days (at least 6 characters).';
+    }
+    if (trimmed.length > 500) {
+      return 'Please keep your request under 500 characters.';
+    }
+    return null;
+  };
+
+  const requestPlan = async (queryText: string) => {
+    if (isSubmittingRef.current) return;
+
+    const validationError = validatePrompt(queryText);
+    if (validationError) {
       setPlannerStatus('error');
-      setPlannerError(
-        'Tell us a little more about your goals or free days (at least 6 characters).'
-      );
+      setPlannerError(validationError);
+      plannerInputRef.current?.focus();
       return;
     }
 
+    isSubmittingRef.current = true;
     setPlannerStatus('loading');
     setPlannerError(null);
+    setAppliedPlan(false);
 
     try {
       const response = await fetch('/api/timetable-plan', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: trimmed }),
+        body: JSON.stringify({ prompt: queryText.trim() }),
       });
       const data = await response.json();
 
@@ -115,8 +135,10 @@ export default function WeeklyTimetable({
     } catch {
       setPlannerStatus('error');
       setPlannerError(
-        'Network error while reaching the timetable planner. Please try again.'
+        'Network error while reaching the timetable planner. Please check your connection and try again.'
       );
+    } finally {
+      isSubmittingRef.current = false;
     }
   };
 
@@ -126,14 +148,20 @@ export default function WeeklyTimetable({
   };
 
   const handleExampleClick = async (example: string) => {
+    if (isSubmittingRef.current) return;
     setPromptInput(example);
     await requestPlan(example);
   };
 
-  const handleClearPlan = () => {
+  const handleConfirmClearPlan = () => {
     setPlanResult(null);
     setPlannerStatus('idle');
     setPlannerError(null);
+    setAppliedPlan(false);
+    setConfirmClearOpen(false);
+    requestAnimationFrame(() => {
+      plannerInputRef.current?.focus();
+    });
   };
 
   const handleApplyToPass = () => {
@@ -142,8 +170,8 @@ export default function WeeklyTimetable({
       goal: planResult.recommendedGoal,
       interest: planResult.recommendedInterest,
     });
-    const target = document.getElementById('visit');
-    target?.scrollIntoView({ behavior: 'smooth' });
+    setAppliedPlan(true);
+    scrollToSection('visit');
   };
 
   const handleBookSession = (
@@ -151,8 +179,7 @@ export default function WeeklyTimetable({
     category: DisciplineCategory
   ) => {
     onBookClass(title, category);
-    const target = document.getElementById('visit');
-    target?.scrollIntoView({ behavior: 'smooth' });
+    scrollToSection('visit');
   };
 
   return (
@@ -167,7 +194,10 @@ export default function WeeklyTimetable({
         <span className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#16150F]">
           Weekly Timetable · Live Schedule
         </span>
-        <span className="flex-1 h-px bg-[rgba(22,21,15,0.18)]" aria-hidden="true" />
+        <span
+          className="flex-1 h-px bg-[rgba(22,21,15,0.18)]"
+          aria-hidden="true"
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_minmax(0,38ch)] gap-6 items-end mb-10">
@@ -184,7 +214,10 @@ export default function WeeklyTimetable({
       </div>
 
       {/* Integrated Natural-Language Timetable Planner */}
-      <div className="mb-9 border border-[rgba(22,21,15,0.22)] bg-[#EBE7DC]/65 p-5 sm:p-7">
+      <div
+        className="mb-9 border border-[rgba(22,21,15,0.22)] bg-[#EBE7DC]/65 p-5 sm:p-7"
+        aria-busy={plannerStatus === 'loading'}
+      >
         <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-2 mb-4">
           <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.14em] uppercase text-[#E44E12]">
             <Compass className="w-4 h-4 shrink-0" strokeWidth={1.7} />
@@ -204,6 +237,7 @@ export default function WeeklyTimetable({
             Describe your weekly schedule, training goals, or physical niggles
           </label>
           <input
+            ref={plannerInputRef}
             id="timetable-planner-input"
             type="text"
             value={promptInput}
@@ -214,14 +248,25 @@ export default function WeeklyTimetable({
                 setPlannerError(null);
               }
             }}
+            onBlur={() => {
+              if (promptInput.trim().length > 0) {
+                const err = validatePrompt(promptInput);
+                if (err) {
+                  setPlannerStatus('error');
+                  setPlannerError(err);
+                }
+              }
+            }}
             placeholder="e.g. Desk worker with stiff shoulders, free Tue and Thu evenings"
             maxLength={500}
-            className="flex-1 min-w-0 min-h-[46px] bg-[#F3F1EA] border border-[rgba(22,21,15,0.24)] px-4 py-2.5 text-[15px] text-[#16150F] placeholder:text-[#6E6A5E]/70 focus:outline-none focus:border-[#16150F]"
+            aria-invalid={plannerStatus === 'error'}
+            aria-describedby="timetable-planner-hint"
+            className="flex-1 min-w-0 min-h-[46px] bg-[#F3F1EA] border border-[rgba(22,21,15,0.24)] px-4 py-2.5 text-[15px] text-[#16150F] placeholder:text-[#6E6A5E]/70 focus:outline-none focus:border-[#16150F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12]"
           />
           <button
             type="submit"
             disabled={plannerStatus === 'loading'}
-            className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-2.5 bg-[#16150F] text-[#F3F1EA] font-mono text-[11px] tracking-[0.14em] uppercase hover:bg-[#E44E12] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-2.5 bg-[#16150F] text-[#F3F1EA] font-mono text-[11px] tracking-[0.14em] uppercase hover:bg-[#E44E12] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12]"
           >
             {plannerStatus === 'loading' ? (
               <>
@@ -237,8 +282,16 @@ export default function WeeklyTimetable({
           </button>
         </form>
 
+        <div
+          id="timetable-planner-hint"
+          className="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[10.5px] tracking-[0.1em] uppercase text-[#6E6A5E]"
+        >
+          <span>Minimum 6 characters · Tailored from real London E2 sessions</span>
+          <span className="tabular-nums">{promptInput.length}/500</span>
+        </div>
+
         {/* Quick Starter Examples */}
-        <div className="mt-3.5 flex flex-wrap items-center gap-2">
+        <div className="mt-3 flex flex-wrap items-center gap-2">
           <span className="font-mono text-[10.5px] tracking-[0.14em] uppercase text-[#6E6A5E] mr-1">
             Try:
           </span>
@@ -248,29 +301,77 @@ export default function WeeklyTimetable({
               type="button"
               disabled={plannerStatus === 'loading'}
               onClick={() => handleExampleClick(example)}
-              className="min-h-[36px] px-3 py-1.5 border border-[rgba(22,21,15,0.18)] bg-[#F3F1EA]/80 text-left text-xs text-[#16150F] hover:border-[#16150F] hover:bg-[#F3F1EA] transition-colors cursor-pointer disabled:opacity-60"
+              className="min-h-[36px] px-3 py-1.5 border border-[rgba(22,21,15,0.18)] bg-[#F3F1EA]/80 text-left text-xs text-[#16150F] hover:border-[#16150F] hover:bg-[#F3F1EA] active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12]"
             >
               {example}
             </button>
           ))}
         </div>
 
-        {/* Planner Error Banner */}
+        {/* Loading Skeleton State */}
+        {plannerStatus === 'loading' && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="mt-6 pt-6 border-t border-[rgba(22,21,15,0.2)] space-y-5"
+          >
+            <div className="space-y-2.5">
+              <div className="h-3 w-40 bg-[#16150F]/15 motion-safe:animate-pulse" />
+              <div className="h-7 w-3/5 max-w-[380px] bg-[#16150F]/15 motion-safe:animate-pulse" />
+              <div className="h-4 w-full max-w-[620px] bg-[#16150F]/10 motion-safe:animate-pulse" />
+              <div className="h-4 w-4/5 max-w-[520px] bg-[#16150F]/10 motion-safe:animate-pulse" />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {[0, 1].map((idx) => (
+                <div
+                  key={idx}
+                  className="bg-[#F3F1EA] border border-[rgba(22,21,15,0.14)] p-4 space-y-3"
+                >
+                  <div className="flex justify-between gap-2">
+                    <div className="h-3 w-28 bg-[#E44E12]/25 motion-safe:animate-pulse" />
+                    <div className="h-3 w-20 bg-[#16150F]/10 motion-safe:animate-pulse" />
+                  </div>
+                  <div className="h-6 w-44 bg-[#16150F]/15 motion-safe:animate-pulse" />
+                  <div className="h-4 w-full bg-[#16150F]/10 motion-safe:animate-pulse" />
+                  <div className="h-3 w-36 bg-[#16150F]/10 motion-safe:animate-pulse pt-2" />
+                </div>
+              ))}
+            </div>
+            <span className="sr-only">
+              Building your tailored weekly timetable plan…
+            </span>
+          </div>
+        )}
+
+        {/* Planner Error Banner with Direct Recovery */}
         {plannerStatus === 'error' && plannerError && (
           <div
             role="alert"
-            className="mt-5 p-3.5 border border-[#E44E12] bg-[#F3F1EA] flex items-start gap-2.5 text-sm text-[#16150F]"
+            className="mt-5 p-4 border border-[#E44E12] bg-[#F3F1EA] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-[#16150F]"
           >
-            <AlertCircle
-              className="w-4 h-4 text-[#E44E12] shrink-0 mt-0.5"
-              strokeWidth={1.8}
-            />
-            <span>{plannerError}</span>
+            <div className="flex items-start gap-2.5">
+              <AlertCircle
+                className="w-4 h-4 text-[#E44E12] shrink-0 mt-0.5"
+                strokeWidth={1.8}
+              />
+              <span>{plannerError}</span>
+            </div>
+            {promptInput.trim().length >= 6 && (
+              <button
+                type="button"
+                onClick={() => requestPlan(promptInput)}
+                className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 border border-[#16150F] font-mono text-[10.5px] tracking-[0.12em] uppercase text-[#16150F] hover:bg-[#16150F] hover:text-[#F3F1EA] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12]"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Try again</span>
+              </button>
+            )}
           </div>
         )}
 
         {/* Structured Weekly Plan Output */}
-        {planResult && (
+        {plannerStatus !== 'loading' && planResult && (
           <div className="mt-6 pt-6 border-t border-[rgba(22,21,15,0.2)]">
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -283,9 +384,9 @@ export default function WeeklyTimetable({
               </div>
               <button
                 type="button"
-                onClick={handleClearPlan}
+                onClick={() => setConfirmClearOpen(true)}
                 aria-label="Clear weekly plan"
-                className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 border border-[rgba(22,21,15,0.2)] font-mono text-[10.5px] tracking-[0.12em] uppercase text-[#6E6A5E] hover:text-[#16150F] hover:border-[#16150F] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 border border-[rgba(22,21,15,0.2)] font-mono text-[10.5px] tracking-[0.12em] uppercase text-[#6E6A5E] hover:text-[#16150F] hover:border-[#16150F] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12]"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>Clear</span>
@@ -307,7 +408,9 @@ export default function WeeklyTimetable({
                       <span className="text-[#E44E12]">
                         {session.day} · {session.startTime}–{session.endTime}
                       </span>
-                      <span className="text-[#6E6A5E]">{session.studioArea}</span>
+                      <span className="text-[#6E6A5E]">
+                        {session.studioArea}
+                      </span>
                     </div>
                     <h4 className="font-serif text-[1.25rem] text-[#16150F] mt-1.5">
                       {session.title}
@@ -348,10 +451,16 @@ export default function WeeklyTimetable({
               <button
                 type="button"
                 onClick={handleApplyToPass}
-                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 bg-[#E44E12] text-[#F3F1EA] font-mono text-[11px] tracking-[0.14em] uppercase hover:bg-[#16150F] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className={`inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 text-[#F3F1EA] font-mono text-[11px] tracking-[0.14em] uppercase active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16150F] ${
+                  appliedPlan
+                    ? 'bg-[#16150F] hover:bg-[#E44E12]'
+                    : 'bg-[#E44E12] hover:bg-[#16150F]'
+                }`}
               >
                 <Check className="w-3.5 h-3.5" />
-                <span>Apply to free pass →</span>
+                <span>
+                  {appliedPlan ? 'Applied to free pass ✓' : 'Apply to free pass →'}
+                </span>
               </button>
             </div>
           </div>
@@ -374,7 +483,7 @@ export default function WeeklyTimetable({
               type="button"
               onClick={() => setSelectedDay('All')}
               aria-pressed={selectedDay === 'All'}
-              className={`min-h-[40px] px-3.5 py-2 font-mono text-[11px] tracking-[0.14em] uppercase border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[40px] px-3.5 py-2 font-mono text-[11px] tracking-[0.14em] uppercase border active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12] ${
                 selectedDay === 'All'
                   ? 'bg-[#16150F] text-[#F3F1EA] border-[#16150F]'
                   : 'bg-transparent text-[#16150F] border-[rgba(22,21,15,0.2)] hover:border-[#16150F]'
@@ -388,7 +497,7 @@ export default function WeeklyTimetable({
                 type="button"
                 onClick={() => setSelectedDay(day)}
                 aria-pressed={selectedDay === day}
-                className={`min-h-[40px] px-3.5 py-2 font-mono text-[11px] tracking-[0.14em] uppercase border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`min-h-[40px] px-3.5 py-2 font-mono text-[11px] tracking-[0.14em] uppercase border active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12] ${
                   selectedDay === day
                     ? 'bg-[#16150F] text-[#F3F1EA] border-[#16150F]'
                     : 'bg-transparent text-[#16150F] border-[rgba(22,21,15,0.2)] hover:border-[#16150F]'
@@ -414,7 +523,7 @@ export default function WeeklyTimetable({
               type="button"
               onClick={() => onSelectCategory('All')}
               aria-pressed={selectedCategory === 'All'}
-              className={`min-h-[40px] px-3.5 py-2 font-mono text-[11px] tracking-[0.14em] uppercase border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[40px] px-3.5 py-2 font-mono text-[11px] tracking-[0.14em] uppercase border active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12] ${
                 selectedCategory === 'All'
                   ? 'bg-[#E44E12] text-[#F3F1EA] border-[#E44E12]'
                   : 'bg-transparent text-[#16150F] border-[rgba(22,21,15,0.2)] hover:border-[#16150F]'
@@ -428,7 +537,7 @@ export default function WeeklyTimetable({
                 type="button"
                 onClick={() => onSelectCategory(category)}
                 aria-pressed={selectedCategory === category}
-                className={`min-h-[40px] px-3.5 py-2 font-mono text-[11px] tracking-[0.14em] uppercase border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`min-h-[40px] px-3.5 py-2 font-mono text-[11px] tracking-[0.14em] uppercase border active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12] ${
                   selectedCategory === category
                     ? 'bg-[#E44E12] text-[#F3F1EA] border-[#E44E12]'
                     : 'bg-transparent text-[#16150F] border-[rgba(22,21,15,0.2)] hover:border-[#16150F]'
@@ -442,7 +551,10 @@ export default function WeeklyTimetable({
       </div>
 
       {/* Results Count */}
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4 font-mono text-[11px] tracking-[0.14em] uppercase text-[#6E6A5E]">
+      <div
+        className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4 font-mono text-[11px] tracking-[0.14em] uppercase text-[#6E6A5E]"
+        aria-live="polite"
+      >
         <span className="tabular-nums">
           {filteredSessions.length} weekly{' '}
           {filteredSessions.length === 1 ? 'session' : 'sessions'}
@@ -457,7 +569,7 @@ export default function WeeklyTimetable({
               setSelectedDay('All');
               onSelectCategory('All');
             }}
-            className="inline-flex items-center gap-1.5 min-h-[36px] text-[#E44E12] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[36px] text-[#E44E12] hover:underline whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12]"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Reset filters</span>
@@ -465,27 +577,53 @@ export default function WeeklyTimetable({
         )}
       </div>
 
-      {/* Timetable Rows or Empty State */}
+      {/* Timetable Rows or Rich Empty State */}
       {filteredSessions.length === 0 ? (
-        <div className="border-y border-[rgba(22,21,15,0.18)] py-14 text-center space-y-4">
+        <div className="border-y border-[rgba(22,21,15,0.18)] py-14 px-4 text-center space-y-5">
           <p className="font-serif text-2xl text-[#16150F]">
-            No {selectedCategory !== 'All' ? selectedCategory.toLowerCase() : ''} sessions
-            scheduled for {selectedDay}.
+            No{' '}
+            {selectedCategory !== 'All'
+              ? `${selectedCategory.toLowerCase()} `
+              : ''}
+            sessions scheduled
+            {selectedDay !== 'All' ? ` for ${selectedDay}` : ''}.
           </p>
-          <p className="text-[#6E6A5E] max-w-[44ch] mx-auto text-sm">
-            The strength floor remains open during all staffed hours, or clear
-            your day filter to inspect the rest of the week.
+          <p className="text-[#6E6A5E] max-w-[46ch] mx-auto text-sm">
+            The strength floor remains open during all staffed hours. Clear one
+            filter below or view the full seven-day timetable.
           </p>
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedDay('All');
-              onSelectCategory('All');
-            }}
-            className="inline-flex items-center justify-center min-h-[40px] px-5 py-2 border border-[#16150F] font-mono text-[11px] tracking-[0.14em] uppercase hover:bg-[#16150F] hover:text-[#F3F1EA] transition-colors cursor-pointer"
-          >
-            Show full week
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+            {selectedDay !== 'All' && (
+              <button
+                type="button"
+                onClick={() => setSelectedDay('All')}
+                className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 border border-[rgba(22,21,15,0.25)] font-mono text-[11px] tracking-[0.12em] uppercase hover:border-[#16150F] transition-colors cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5 text-[#E44E12]" />
+                <span>Clear day ({selectedDay})</span>
+              </button>
+            )}
+            {selectedCategory !== 'All' && (
+              <button
+                type="button"
+                onClick={() => onSelectCategory('All')}
+                className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 border border-[rgba(22,21,15,0.25)] font-mono text-[11px] tracking-[0.12em] uppercase hover:border-[#16150F] transition-colors cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5 text-[#E44E12]" />
+                <span>Clear focus ({selectedCategory})</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedDay('All');
+                onSelectCategory('All');
+              }}
+              className="inline-flex items-center justify-center min-h-[40px] px-5 py-2 bg-[#16150F] text-[#F3F1EA] font-mono text-[11px] tracking-[0.14em] uppercase hover:bg-[#E44E12] transition-colors cursor-pointer"
+            >
+              Show full week
+            </button>
+          </div>
         </div>
       ) : (
         <ul className="border-b border-[rgba(22,21,15,0.18)]">
@@ -511,7 +649,9 @@ export default function WeeklyTimetable({
                   <span>
                     {session.startTime}–{session.endTime}
                   </span>
-                  <span className="text-[#6E6A5E] ml-2">({session.duration})</span>
+                  <span className="text-[#6E6A5E] ml-2">
+                    ({session.duration})
+                  </span>
                 </div>
 
                 <div className="min-w-0">
@@ -538,8 +678,10 @@ export default function WeeklyTimetable({
 
                 <button
                   type="button"
-                  onClick={() => handleBookSession(session.title, session.category)}
-                  className="justify-self-start md:justify-self-end inline-flex items-center gap-1.5 min-h-[40px] font-mono text-[11px] tracking-[0.14em] uppercase text-[#16150F] border-b border-[rgba(22,21,15,0.35)] hover:text-[#E44E12] hover:border-[#E44E12] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  onClick={() =>
+                    handleBookSession(session.title, session.category)
+                  }
+                  className="justify-self-start md:justify-self-end inline-flex items-center gap-1.5 min-h-[40px] font-mono text-[11px] tracking-[0.14em] uppercase text-[#16150F] border-b border-[rgba(22,21,15,0.35)] hover:text-[#E44E12] hover:border-[#E44E12] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E44E12]"
                 >
                   <span>Try free</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -549,6 +691,16 @@ export default function WeeklyTimetable({
           })}
         </ul>
       )}
+
+      <ConfirmDialog
+        open={confirmClearOpen}
+        title="Discard your generated weekly plan?"
+        description="This removes your recommended session highlights and pre-filled tier summary. You can generate a new plan anytime."
+        confirmLabel="Clear plan"
+        cancelLabel="Keep plan"
+        onConfirm={handleConfirmClearPlan}
+        onCancel={() => setConfirmClearOpen(false)}
+      />
     </section>
   );
 }

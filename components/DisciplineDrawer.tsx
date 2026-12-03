@@ -20,6 +20,7 @@ export default function DisciplineDrawer({
   onViewTimetable,
 }: DisciplineDrawerProps) {
   const prefersReducedMotion = useReducedMotion();
+  const drawerRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -29,7 +30,27 @@ export default function DisciplineDrawer({
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        event.preventDefault();
         onClose();
+        return;
+      }
+
+      if (event.key === 'Tab' && drawerRef.current) {
+        const focusable = drawerRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
 
@@ -62,6 +83,7 @@ export default function DisciplineDrawer({
           />
 
           <motion.aside
+            ref={drawerRef}
             initial={prefersReducedMotion ? false : { x: '100%' }}
             animate={{ x: 0 }}
             exit={prefersReducedMotion ? undefined : { x: '100%' }}

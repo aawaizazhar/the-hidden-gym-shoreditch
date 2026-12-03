@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Fraunces, Archivo, IBM_Plex_Mono } from 'next/font/google';
+import { getMetadataBase } from '@/lib/siteUrl';
 import './globals.css';
 
 const fraunces = Fraunces({
@@ -23,22 +24,21 @@ const ibmPlexMono = IBM_Plex_Mono({
   display: 'swap',
 });
 
-function resolveMetadataBase(): URL {
-  const appUrl = process.env.APP_URL?.trim();
-  if (appUrl && /^https?:\/\//i.test(appUrl)) {
-    try {
-      return new URL(appUrl);
-    } catch {
-      return new URL('http://localhost:3000');
-    }
-  }
-  return new URL('http://localhost:3000');
-}
-
 export const metadata: Metadata = {
-  metadataBase: resolveMetadataBase(),
+  metadataBase: getMetadataBase(),
   alternates: {
     canonical: '/',
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-snippet': -1,
+      'max-image-preview': 'large',
+      'max-video-preview': -1,
+    },
   },
   title: 'The Hidden Gym · A hidden gym in plain sight, London E2',
   description:

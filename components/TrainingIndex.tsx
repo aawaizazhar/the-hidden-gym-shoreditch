@@ -9,6 +9,7 @@ import {
   type DisciplineCategory,
   type DisciplineItem,
 } from '@/data/gymData';
+import { scrollToSection } from '@/lib/scroll';
 
 const DisciplineDrawer = dynamic(
   () => import('@/components/DisciplineDrawer'),
@@ -47,15 +48,13 @@ export default function TrainingIndex({
     if (category) {
       onFilterTimetable(category);
     }
-    const target = document.getElementById('timetable');
-    target?.scrollIntoView({ behavior: 'smooth' });
+    scrollToSection('timetable');
   };
 
   const handleBookPass = (discipline: DisciplineItem) => {
     setActiveDiscipline(null);
     onClaimPass(GOAL_MAP[discipline.id] || 'Just coming to look around');
-    const target = document.getElementById('visit');
-    target?.scrollIntoView({ behavior: 'smooth' });
+    scrollToSection('visit');
   };
 
   return (
