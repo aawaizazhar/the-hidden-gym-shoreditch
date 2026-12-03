@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import {
   AlertCircle,
+  ArrowRight,
   Check,
   CheckCircle2,
   Copy,
@@ -10,6 +11,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import ConfirmDialog from '@/components/ConfirmDialog';
+import RevealOnScroll from '@/components/RevealOnScroll';
 import {
   INTEREST_OPTIONS,
   TRAINING_GOALS,
@@ -17,10 +19,13 @@ import {
 } from '@/data/gymData';
 
 interface VisitSectionProps {
-  selectedGoal: string;
-  onGoalChange: (goal: string) => void;
-  selectedInterest: string;
-  onInterestChange: (interest: string) => void;
+  headingLevel?: 'h1' | 'h2';
+  initialGoal?: string;
+  initialInterest?: string;
+  selectedGoal?: string;
+  onGoalChange?: (goal: string) => void;
+  selectedInterest?: string;
+  onInterestChange?: (interest: string) => void;
 }
 
 interface ConfirmedPass {
@@ -36,13 +41,47 @@ interface ConfirmedPass {
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function VisitSection({
+  headingLevel = 'h2',
+  initialGoal,
+  initialInterest,
   selectedGoal,
   onGoalChange,
   selectedInterest,
   onInterestChange,
 }: VisitSectionProps) {
+  const [internalGoal, setInternalGoal] = useState<string>(
+    initialGoal && TRAINING_GOALS.includes(initialGoal)
+      ? initialGoal
+      : TRAINING_GOALS[0]
+  );
+  const [internalInterest, setInternalInterest] = useState<string>(
+    initialInterest && INTEREST_OPTIONS.includes(initialInterest)
+      ? initialInterest
+      : INTEREST_OPTIONS[0]
+  );
+
+  const activeGoal = selectedGoal ?? internalGoal;
+  const activeInterest = selectedInterest ?? internalInterest;
+
+  const setGoalValue = (next: string) => {
+    if (onGoalChange) {
+      onGoalChange(next);
+    } else {
+      setInternalGoal(next);
+    }
+  };
+
+  const setInterestValue = (next: string) => {
+    if (onInterestChange) {
+      onInterestChange(next);
+    } else {
+      setInternalInterest(next);
+    }
+  };
+
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [interestPickerOpen, setInterestPickerOpen] = useState(false);
   const [status, setStatus] = useState<
     'idle' | 'submitting' | 'success' | 'error'
   >('idle');
@@ -57,7 +96,8 @@ export default function VisitSection({
   const isSubmittingRef = useRef(false);
   const nameInputRef = useRef<HTMLInputElement>(null);
   const emailInputRef = useRef<HTMLInputElement>(null);
-  const goalSelectRef = useRef<HTMLSelectElement>(null);
+
+  const isFreePassSelected = activeInterest === INTEREST_OPTIONS[0];
 
   const validateField = (
     field: 'name' | 'email' | 'goal',
@@ -85,7 +125,7 @@ export default function VisitSection({
     return '';
   };
 
-  const handleBlur = (field: 'name' | 'email' | 'goal', value: string) => {
+  const handleBlur = (field: 'name' | 'email', value: string) => {
     const message = validateField(field, value);
     setFieldErrors((prev) => ({ ...prev, [field]: message }));
   };
@@ -98,7 +138,7 @@ export default function VisitSection({
 
     const nameErr = validateField('name', name);
     const emailErr = validateField('email', email);
-    const goalErr = validateField('goal', selectedGoal);
+    const goalErr = validateField('goal', activeGoal);
 
     if (nameErr) nextFieldErrors.name = nameErr;
     if (emailErr) nextFieldErrors.email = emailErr;
@@ -113,8 +153,6 @@ export default function VisitSection({
         nameInputRef.current?.focus();
       } else if (emailErr) {
         emailInputRef.current?.focus();
-      } else if (goalErr) {
-        goalSelectRef.current?.focus();
       }
       return;
     }
@@ -129,8 +167,8 @@ export default function VisitSection({
         body: JSON.stringify({
           name: name.trim(),
           email: email.trim(),
-          goal: selectedGoal,
-          interest: selectedInterest,
+          goal: activeGoal,
+          interest: activeInterest,
         }),
       });
 
@@ -156,6 +194,7 @@ export default function VisitSection({
         interest: data.lead.interest,
       });
       setCopiedPassCode(false);
+      setInterestPickerOpen(false);
       setStatus('success');
     } catch {
       setStatus('error');
@@ -190,6 +229,7 @@ export default function VisitSection({
     setFieldErrors({});
     setFormError(null);
     setCopiedPassCode(false);
+    setInterestPickerOpen(false);
     setStatus('idle');
     setConfirmResetOpen(false);
     requestAnimationFrame(() => {
@@ -197,12 +237,14 @@ export default function VisitSection({
     });
   };
 
+  const HeadingTag = headingLevel;
+
   return (
     <section
       id="visit"
       className="max-w-[1400px] mx-auto px-[clamp(20px,4vw,48px)] py-[clamp(72px,10vw,136px)] border-t border-[rgba(22,21,15,0.18)]"
     >
-      <div className="flex items-center gap-4 mb-[clamp(36px,5vw,72px)]">
+      <RevealOnScroll className="flex items-center gap-4 mb-[clamp(36px,5vw,72px)]">
         <span className="font-mono text-[11px] tracking-[0.14em] text-[#E44E12]">
           {VISIT_INFO.kickerNo}
         </span>
@@ -213,15 +255,15 @@ export default function VisitSection({
           className="flex-1 h-px bg-[rgba(22,21,15,0.18)]"
           aria-hidden="true"
         />
-      </div>
+      </RevealOnScroll>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-[clamp(40px,6vw,96px)]">
-        <div>
-          <h2 className="font-serif font-normal text-[clamp(2.1rem,4.6vw,3.9rem)] leading-[1.05] tracking-[-0.015em] text-[#16150F] [text-wrap:balance]">
+        <RevealOnScroll>
+          <HeadingTag className="font-serif font-normal text-[clamp(2.1rem,4.6vw,3.9rem)] leading-[1.05] tracking-[-0.015em] text-[#16150F] [text-wrap:balance]">
             Come and
             <br />
             <em className="italic">find</em> us.
-          </h2>
+          </HeadingTag>
 
           <p className="font-mono text-[12px] tracking-[0.1em] leading-[2.1] uppercase my-7 text-[#6E6A5E]">
             <strong className="text-[#16150F] font-medium">
@@ -261,301 +303,376 @@ export default function VisitSection({
               {VISIT_INFO.emailDisplay}
             </a>
           </div>
-        </div>
+        </RevealOnScroll>
 
         {/* Free Day Pass Form */}
-        <div
+        <RevealOnScroll
+          delayMs={75}
           className="self-start border-t border-[#16150F] pt-7"
-          aria-busy={status === 'submitting'}
         >
-          {status === 'success' && confirmedPass ? (
-            <div className="space-y-6" role="status" aria-live="polite">
-              <div className="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.14em] uppercase text-[#E44E12]">
-                <CheckCircle2 className="w-4 h-4" strokeWidth={1.8} />
-                <span>Pass reserved</span>
-              </div>
-
-              <p className="font-serif italic text-[clamp(1.6rem,2.6vw,2.1rem)] leading-[1.3] text-[#16150F]">
-                See you on the floor<span className="text-[#E44E12]">.</span>
-                <br />
-                Check your inbox. Your day pass is on its way.
-              </p>
-
-              <dl className="border-y border-[rgba(22,21,15,0.18)] py-4 space-y-2.5 font-mono text-[11.5px] tracking-[0.08em]">
-                <div className="flex items-center justify-between gap-4">
-                  <dt className="uppercase text-[#6E6A5E]">Pass code</dt>
-                  <dd className="flex items-center gap-2.5 text-[#16150F] font-medium tabular-nums">
-                    <span>{confirmedPass.passCode}</span>
-                    <button
-                      type="button"
-                      onClick={handleCopyPassCode}
-                      aria-label="Copy pass code"
-                      className="inline-flex items-center gap-1 px-2.5 py-1 border border-[rgba(22,21,15,0.2)] text-[10px] uppercase tracking-[0.12em] text-[#16150F] hover:border-[#16150F] hover:bg-[#16150F] hover:text-[#F3F1EA] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12]"
-                    >
-                      {copiedPassCode ? (
-                        <>
-                          <Check className="w-3 h-3 text-[#E44E12]" />
-                          <span>Copied</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3 h-3" />
-                          <span>Copy</span>
-                        </>
-                      )}
-                    </button>
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="uppercase text-[#6E6A5E]">Valid until</dt>
-                  <dd className="text-[#16150F] tabular-nums">
-                    {confirmedPass.validUntil}
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="uppercase text-[#6E6A5E]">Focus</dt>
-                  <dd className="text-[#16150F] text-right">
-                    {confirmedPass.goal}
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="uppercase text-[#6E6A5E]">Interest</dt>
-                  <dd className="text-[#16150F] text-right">
-                    {confirmedPass.interest}
-                  </dd>
-                </div>
-              </dl>
-
-              <p className="text-sm text-[#6E6A5E]">
-                {confirmedPass.message}
-              </p>
-
-              <button
-                type="button"
-                onClick={() => setConfirmResetOpen(true)}
-                className="font-mono text-[11px] tracking-[0.14em] uppercase border-b border-[#16150F] pb-1 text-[#16150F] hover:text-[#E44E12] hover:border-[#E44E12] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E44E12]"
+          <div aria-busy={status === 'submitting'}>
+            {status === 'success' && confirmedPass ? (
+              <div
+                className="space-y-6 animate-editorial-in"
+                role="status"
+                aria-live="polite"
               >
-                Register another guest →
-              </button>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} noValidate>
-              <h3 className="font-serif font-normal text-[clamp(1.6rem,2.6vw,2.2rem)] text-[#16150F] mb-6">
-                Claim a free day pass.
-              </h3>
+                <div className="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.14em] uppercase text-[#E44E12]">
+                  <CheckCircle2 className="w-4 h-4" strokeWidth={1.8} />
+                  <span>Pass reserved</span>
+                </div>
 
-              {formError && (
-                <div
-                  role="alert"
-                  className="mb-5 p-3.5 border border-[#E44E12] bg-[#E44E12]/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-[#16150F]"
-                >
-                  <div className="flex items-start gap-2.5">
-                    <AlertCircle
-                      className="w-4 h-4 text-[#E44E12] shrink-0 mt-0.5"
-                      strokeWidth={1.8}
-                    />
-                    <span>{formError}</span>
+                <p className="font-serif italic text-[clamp(1.6rem,2.6vw,2.1rem)] leading-[1.3] text-[#16150F]">
+                  See you on the floor<span className="text-[#E44E12]">.</span>
+                  <br />
+                  Your visit code is ready below.
+                </p>
+
+                <dl className="border-y border-[rgba(22,21,15,0.18)] py-4 space-y-2.5 font-mono text-[11.5px] tracking-[0.08em]">
+                  <div className="flex items-center justify-between gap-4">
+                    <dt className="uppercase text-[#6E6A5E]">Pass code</dt>
+                    <dd className="flex items-center gap-2.5 text-[#16150F] font-medium tabular-nums">
+                      <span>{confirmedPass.passCode}</span>
+                      <button
+                        type="button"
+                        onClick={handleCopyPassCode}
+                        aria-label="Copy pass code"
+                        className="inline-flex items-center gap-1 min-h-[34px] px-2.5 py-1 border border-[rgba(22,21,15,0.2)] text-[10px] uppercase tracking-[0.12em] text-[#16150F] hover:border-[#16150F] hover:bg-[#16150F] hover:text-[#F3F1EA] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12]"
+                      >
+                        {copiedPassCode ? (
+                          <>
+                            <Check className="w-3 h-3 text-[#E44E12]" />
+                            <span>Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3 h-3" />
+                            <span>Copy</span>
+                          </>
+                        )}
+                      </button>
+                    </dd>
                   </div>
-                  {Object.keys(fieldErrors).length === 0 && (
+                  <div className="flex justify-between gap-4">
+                    <dt className="uppercase text-[#6E6A5E]">Valid until</dt>
+                    <dd className="text-[#16150F] tabular-nums">
+                      {confirmedPass.validUntil}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <dt className="uppercase text-[#6E6A5E]">Focus</dt>
+                    <dd className="text-[#16150F] text-right">
+                      {confirmedPass.goal}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <dt className="uppercase text-[#6E6A5E]">Selected pass</dt>
+                    <dd className="text-[#16150F] text-right">
+                      {confirmedPass.interest}
+                    </dd>
+                  </div>
+                </dl>
+
+                <div className="border border-[rgba(22,21,15,0.16)] bg-[#EBE7DC]/55 p-4 space-y-2">
+                  <p className="font-mono text-[10.5px] tracking-[0.14em] uppercase text-[#6E6A5E]">
+                    At Copperfield Mews reception
+                  </p>
+                  <p className="text-sm text-[#16150F] leading-relaxed">
+                    {confirmedPass.message} Walk in anytime during staffed hours
+                    (Mon–Fri 06:30–21:00, Sat 09:00–17:00, Sun 09:30–15:30).
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setConfirmResetOpen(true)}
+                  className="font-mono text-[11px] tracking-[0.14em] uppercase border-b border-[#16150F] pb-1 text-[#16150F] hover:text-[#E44E12] hover:border-[#E44E12] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E44E12]"
+                >
+                  Register another guest →
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} noValidate>
+                <h3 className="font-serif font-normal text-[clamp(1.6rem,2.6vw,2.2rem)] text-[#16150F]">
+                  {isFreePassSelected
+                    ? 'Claim a free day pass.'
+                    : 'Reserve your visit & pass.'}
+                </h3>
+                <p className="mt-2 text-sm text-[#6E6A5E] leading-relaxed">
+                  Takes twenty seconds. We issue an instant reception code valid
+                  for 14 days with zero obligation.
+                </p>
+
+                {/* Pre-selected Pass / Plan Context Bar */}
+                <div className="mt-5 mb-6 border border-[rgba(22,21,15,0.18)] bg-[#EBE7DC]/60 px-4 py-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0 font-mono text-[11px] tracking-[0.08em] uppercase">
+                      <span className="text-[#6E6A5E] mr-2">Selected:</span>
+                      <span className="text-[#16150F] font-medium">
+                        {activeInterest}
+                      </span>
+                    </div>
                     <button
                       type="button"
-                      onClick={submitReservation}
-                      className="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1 border border-[#16150F] font-mono text-[10.5px] tracking-[0.12em] uppercase hover:bg-[#16150F] hover:text-[#F3F1EA] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      onClick={() => setInterestPickerOpen((prev) => !prev)}
+                      aria-expanded={interestPickerOpen}
+                      aria-controls="pass-interest-drawer"
+                      className="min-h-[32px] font-mono text-[10.5px] tracking-[0.12em] uppercase text-[#E44E12] hover:underline whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12]"
                     >
-                      <RotateCcw className="w-3 h-3" />
-                      <span>Retry</span>
+                      {interestPickerOpen ? 'Done' : 'Change option'}
                     </button>
-                  )}
-                </div>
-              )}
+                  </div>
 
-              <div className="space-y-6">
-                <div>
-                  <label
-                    htmlFor="pass-name"
-                    className="block font-mono text-[10.5px] tracking-[0.16em] uppercase text-[#6E6A5E]"
-                  >
-                    First name
-                  </label>
-                  <input
-                    ref={nameInputRef}
-                    id="pass-name"
-                    name="name"
-                    type="text"
-                    autoComplete="given-name"
-                    required
-                    disabled={status === 'submitting'}
-                    value={name}
-                    onChange={(e) => {
-                      const next = e.target.value;
-                      setName(next);
-                      if (fieldErrors.name) {
-                        setFieldErrors((prev) => ({
-                          ...prev,
-                          name: validateField('name', next),
-                        }));
-                      }
-                    }}
-                    onBlur={() => handleBlur('name', name)}
-                    placeholder="Alex"
-                    aria-invalid={Boolean(fieldErrors.name)}
-                    aria-describedby={
-                      fieldErrors.name ? 'pass-name-error' : undefined
-                    }
-                    className="w-full bg-transparent border-0 border-b border-[rgba(22,21,15,0.28)] rounded-none py-2.5 text-[17px] text-[#16150F] placeholder:text-[#6E6A5E]/50 focus:outline-none focus:border-[#16150F] disabled:opacity-60"
-                  />
-                  {fieldErrors.name && (
-                    <p
-                      id="pass-name-error"
-                      className="mt-1.5 font-mono text-[11px] text-[#E44E12]"
+                  {interestPickerOpen && (
+                    <div
+                      id="pass-interest-drawer"
+                      className="mt-3 pt-3 border-t border-[rgba(22,21,15,0.14)]"
                     >
-                      {fieldErrors.name}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="pass-email"
-                    className="block font-mono text-[10.5px] tracking-[0.16em] uppercase text-[#6E6A5E]"
-                  >
-                    Email
-                  </label>
-                  <input
-                    ref={emailInputRef}
-                    id="pass-email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    required
-                    disabled={status === 'submitting'}
-                    value={email}
-                    onChange={(e) => {
-                      const next = e.target.value;
-                      setEmail(next);
-                      if (fieldErrors.email) {
-                        setFieldErrors((prev) => ({
-                          ...prev,
-                          email: validateField('email', next),
-                        }));
-                      }
-                    }}
-                    onBlur={() => handleBlur('email', email)}
-                    placeholder="alex@example.com"
-                    aria-invalid={Boolean(fieldErrors.email)}
-                    aria-describedby={
-                      fieldErrors.email ? 'pass-email-error' : undefined
-                    }
-                    className="w-full bg-transparent border-0 border-b border-[rgba(22,21,15,0.28)] rounded-none py-2.5 text-[17px] text-[#16150F] placeholder:text-[#6E6A5E]/50 focus:outline-none focus:border-[#16150F] disabled:opacity-60"
-                  />
-                  {fieldErrors.email && (
-                    <p
-                      id="pass-email-error"
-                      className="mt-1.5 font-mono text-[11px] text-[#E44E12]"
-                    >
-                      {fieldErrors.email}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="pass-goal"
-                    className="block font-mono text-[10.5px] tracking-[0.16em] uppercase text-[#6E6A5E]"
-                  >
-                    What brings you in?
-                  </label>
-                  <select
-                    ref={goalSelectRef}
-                    id="pass-goal"
-                    name="goal"
-                    disabled={status === 'submitting'}
-                    value={selectedGoal}
-                    onChange={(e) => {
-                      const next = e.target.value;
-                      onGoalChange(next);
-                      if (fieldErrors.goal) {
-                        setFieldErrors((prev) => ({
-                          ...prev,
-                          goal: validateField('goal', next),
-                        }));
-                      }
-                    }}
-                    onBlur={() => handleBlur('goal', selectedGoal)}
-                    aria-invalid={Boolean(fieldErrors.goal)}
-                    aria-describedby={
-                      fieldErrors.goal ? 'pass-goal-error' : undefined
-                    }
-                    className="w-full bg-transparent border-0 border-b border-[rgba(22,21,15,0.28)] rounded-none py-2.5 text-[16px] text-[#16150F] focus:outline-none focus:border-[#16150F] disabled:opacity-60 cursor-pointer"
-                  >
-                    {TRAINING_GOALS.map((goal) => (
-                      <option
-                        key={goal}
-                        value={goal}
-                        className="bg-[#F3F1EA] text-[#16150F]"
+                      <label
+                        htmlFor="pass-interest"
+                        className="block font-mono text-[10px] tracking-[0.14em] uppercase text-[#6E6A5E] mb-1.5"
                       >
-                        {goal}
-                      </option>
-                    ))}
-                  </select>
-                  {fieldErrors.goal && (
-                    <p
-                      id="pass-goal-error"
-                      className="mt-1.5 font-mono text-[11px] text-[#E44E12]"
-                    >
-                      {fieldErrors.goal}
-                    </p>
+                        Membership or pass interest
+                      </label>
+                      <select
+                        id="pass-interest"
+                        name="interest"
+                        disabled={status === 'submitting'}
+                        value={activeInterest}
+                        onChange={(e) => {
+                          setInterestValue(e.target.value);
+                          setInterestPickerOpen(false);
+                        }}
+                        className="w-full min-h-[42px] bg-[#F3F1EA] border border-[rgba(22,21,15,0.22)] px-3 py-2 text-[15px] text-[#16150F] focus:outline-none focus:border-[#16150F] disabled:opacity-60 cursor-pointer"
+                      >
+                        {INTEREST_OPTIONS.map((option) => (
+                          <option
+                            key={option}
+                            value={option}
+                            className="bg-[#F3F1EA] text-[#16150F]"
+                          >
+                            {option}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   )}
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="pass-interest"
-                    className="block font-mono text-[10.5px] tracking-[0.16em] uppercase text-[#6E6A5E]"
+                {formError && (
+                  <div
+                    role="alert"
+                    className="mb-5 p-3.5 border border-[#E44E12] bg-[#E44E12]/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-[#16150F] animate-editorial-in"
                   >
-                    Membership or pass interest
-                  </label>
-                  <select
-                    id="pass-interest"
-                    name="interest"
-                    disabled={status === 'submitting'}
-                    value={selectedInterest}
-                    onChange={(e) => onInterestChange(e.target.value)}
-                    className="w-full bg-transparent border-0 border-b border-[rgba(22,21,15,0.28)] rounded-none py-2.5 text-[16px] text-[#16150F] focus:outline-none focus:border-[#16150F] disabled:opacity-60 cursor-pointer"
-                  >
-                    {INTEREST_OPTIONS.map((option) => (
-                      <option
-                        key={option}
-                        value={option}
-                        className="bg-[#F3F1EA] text-[#16150F]"
+                    <div className="flex items-start gap-2.5">
+                      <AlertCircle
+                        className="w-4 h-4 text-[#E44E12] shrink-0 mt-0.5"
+                        strokeWidth={1.8}
+                      />
+                      <span>{formError}</span>
+                    </div>
+                    {Object.keys(fieldErrors).length === 0 && (
+                      <button
+                        type="button"
+                        onClick={submitReservation}
+                        className="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1 border border-[#16150F] font-mono text-[10.5px] tracking-[0.12em] uppercase hover:bg-[#16150F] hover:text-[#F3F1EA] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                       >
-                        {option}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={status === 'submitting'}
-                className="mt-9 inline-flex items-baseline gap-3 font-serif italic text-[clamp(1.3rem,2.2vw,1.7rem)] text-[#16150F] border-b border-[#16150F] pb-1.5 hover:text-[#E44E12] hover:border-[#E44E12] active:scale-[0.98] transition-all disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E44E12]"
-              >
-                {status === 'submitting' ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin self-center" />
-                    <span>Reserving your pass…</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Claim the pass</span>
-                    <span aria-hidden="true">→</span>
-                  </>
+                        <RotateCcw className="w-3 h-3" />
+                        <span>Retry</span>
+                      </button>
+                    )}
+                  </div>
                 )}
-              </button>
-            </form>
-          )}
-        </div>
+
+                <div className="space-y-6">
+                  <div>
+                    <label
+                      htmlFor="pass-name"
+                      className="block font-mono text-[10.5px] tracking-[0.16em] uppercase text-[#6E6A5E]"
+                    >
+                      First name
+                    </label>
+                    <input
+                      ref={nameInputRef}
+                      id="pass-name"
+                      name="name"
+                      type="text"
+                      autoComplete="given-name"
+                      required
+                      disabled={status === 'submitting'}
+                      value={name}
+                      onChange={(e) => {
+                        const next = e.target.value;
+                        setName(next);
+                        if (fieldErrors.name) {
+                          setFieldErrors((prev) => ({
+                            ...prev,
+                            name: validateField('name', next),
+                          }));
+                        }
+                      }}
+                      onBlur={() => handleBlur('name', name)}
+                      placeholder="Alex"
+                      aria-invalid={Boolean(fieldErrors.name)}
+                      aria-describedby={
+                        fieldErrors.name ? 'pass-name-error' : undefined
+                      }
+                      className="w-full min-h-[46px] bg-transparent border-0 border-b border-[rgba(22,21,15,0.28)] rounded-none py-2.5 text-[17px] text-[#16150F] placeholder:text-[#6E6A5E]/50 focus:outline-none focus:border-[#16150F] disabled:opacity-60"
+                    />
+                    {fieldErrors.name && (
+                      <p
+                        id="pass-name-error"
+                        className="mt-1.5 font-mono text-[11px] text-[#E44E12]"
+                      >
+                        {fieldErrors.name}
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="pass-email"
+                      className="block font-mono text-[10.5px] tracking-[0.16em] uppercase text-[#6E6A5E]"
+                    >
+                      Email
+                    </label>
+                    <input
+                      ref={emailInputRef}
+                      id="pass-email"
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      required
+                      disabled={status === 'submitting'}
+                      value={email}
+                      onChange={(e) => {
+                        const next = e.target.value;
+                        setEmail(next);
+                        if (fieldErrors.email) {
+                          setFieldErrors((prev) => ({
+                            ...prev,
+                            email: validateField('email', next),
+                          }));
+                        }
+                      }}
+                      onBlur={() => handleBlur('email', email)}
+                      placeholder="alex@example.com"
+                      aria-invalid={Boolean(fieldErrors.email)}
+                      aria-describedby={
+                        fieldErrors.email
+                          ? 'pass-email-error'
+                          : 'pass-email-hint'
+                      }
+                      className="w-full min-h-[46px] bg-transparent border-0 border-b border-[rgba(22,21,15,0.28)] rounded-none py-2.5 text-[17px] text-[#16150F] placeholder:text-[#6E6A5E]/50 focus:outline-none focus:border-[#16150F] disabled:opacity-60"
+                    />
+                    {fieldErrors.email ? (
+                      <p
+                        id="pass-email-error"
+                        className="mt-1.5 font-mono text-[11px] text-[#E44E12]"
+                      >
+                        {fieldErrors.email}
+                      </p>
+                    ) : (
+                      <p
+                        id="pass-email-hint"
+                        className="mt-1.5 font-mono text-[10.5px] tracking-[0.08em] text-[#6E6A5E]"
+                      >
+                        Used only for your reception code. No newsletters or
+                        sales calls.
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Quick-Select Training Focus Chips */}
+                  <div>
+                    <span
+                      id="pass-goal-label"
+                      className="block font-mono text-[10.5px] tracking-[0.16em] uppercase text-[#6E6A5E] mb-2.5"
+                    >
+                      What brings you in?
+                    </span>
+                    <div
+                      role="radiogroup"
+                      aria-labelledby="pass-goal-label"
+                      className="grid grid-cols-1 sm:grid-cols-2 gap-2"
+                    >
+                      {TRAINING_GOALS.map((goal) => {
+                        const isSelected = activeGoal === goal;
+                        return (
+                          <button
+                            key={goal}
+                            type="button"
+                            role="radio"
+                            aria-checked={isSelected}
+                            disabled={status === 'submitting'}
+                            onClick={() => {
+                              setGoalValue(goal);
+                              if (fieldErrors.goal) {
+                                setFieldErrors((prev) => ({
+                                  ...prev,
+                                  goal: '',
+                                }));
+                              }
+                            }}
+                            className={`min-h-[44px] px-3 py-2.5 border text-left text-[13px] leading-snug flex items-center justify-between gap-2 active:scale-[0.99] transition-[color,background-color,border-color,transform] duration-180 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12] ${
+                              isSelected
+                                ? 'bg-[#16150F] text-[#F3F1EA] border-[#16150F]'
+                                : 'bg-transparent text-[#16150F] border-[rgba(22,21,15,0.22)] hover:border-[#16150F]'
+                            }`}
+                          >
+                            <span>{goal}</span>
+                            {isSelected && (
+                              <Check
+                                className="w-3.5 h-3.5 text-[#E44E12] shrink-0"
+                                strokeWidth={2.2}
+                              />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {fieldErrors.goal && (
+                      <p
+                        id="pass-goal-error"
+                        className="mt-1.5 font-mono text-[11px] text-[#E44E12]"
+                      >
+                        {fieldErrors.goal}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-8 space-y-2.5">
+                  <button
+                    type="submit"
+                    disabled={status === 'submitting'}
+                    className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 min-h-[48px] px-7 py-3.5 bg-[#16150F] text-[#F3F1EA] font-mono text-[11.5px] tracking-[0.14em] uppercase hover:bg-[#E44E12] active:scale-[0.985] transition-[color,background-color,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12]"
+                  >
+                    {status === 'submitting' ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Reserving your pass…</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>
+                          {isFreePassSelected
+                            ? 'Send my free day pass'
+                            : 'Reserve my visit & pass'}
+                        </span>
+                        <ArrowRight className="w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1 motion-reduce:transition-none" />
+                      </>
+                    )}
+                  </button>
+                  <p className="font-mono text-[10.5px] tracking-[0.1em] uppercase text-[#6E6A5E]">
+                    No card required <span aria-hidden="true">·</span> Valid 14
+                    days <span aria-hidden="true">·</span> Zero obligation
+                  </p>
+                </div>
+              </form>
+            )}
+          </div>
+        </RevealOnScroll>
       </div>
 
       <ConfirmDialog

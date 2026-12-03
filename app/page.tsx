@@ -1,4 +1,3 @@
-import CoachesSection from '@/components/CoachesSection';
 import EthosSection from '@/components/EthosSection';
 import Footer from '@/components/Footer';
 import HeroCover from '@/components/HeroCover';
@@ -15,7 +14,6 @@ export default function HomePage() {
       <HiddenGymShell
         heroSlot={<HeroCover />}
         ethosSlot={<EthosSection />}
-        coachesSlot={<CoachesSection />}
         lettersSlot={<LettersSection />}
         footerSlot={<Footer />}
       />

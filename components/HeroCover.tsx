@@ -28,7 +28,7 @@ export default function HeroCover() {
         </h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-8 lg:gap-12 items-center mt-[clamp(24px,3vw,40px)]">
-          <div className="space-y-6 max-w-[52ch] min-w-0">
+          <div className="space-y-6 max-w-[52ch] min-w-0 animate-hero-copy">
             <p className="text-[clamp(1.05rem,1.45vw,1.25rem)] leading-[1.55] text-[#16150F]">
               An independent gym three minutes from Shoreditch High Street. A
               serious strength floor, forty-plus classes, martial arts and proper
@@ -37,19 +37,31 @@ export default function HeroCover() {
                 no contracts, no joining fees, no admin fees.
               </strong>
             </p>
-            <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-              <a
-                href="#visit"
-                className="inline-flex items-center justify-center min-h-[44px] px-5 sm:px-6 py-3 bg-[#16150F] text-[#F3F1EA] font-mono text-[11px] tracking-[0.14em] uppercase hover:bg-[#E44E12] transition-colors duration-200 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12]"
-              >
-                Claim free day pass →
-              </a>
-              <a
-                href="#timetable"
-                className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#16150F] border-b border-[#16150F] pb-1 hover:text-[#E44E12] hover:border-[#E44E12] transition-colors duration-200 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E44E12]"
-              >
-                View timetable
-              </a>
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+                <a
+                  href="#visit"
+                  className="group inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 sm:px-6 py-3 bg-[#16150F] text-[#F3F1EA] font-mono text-[11px] tracking-[0.14em] uppercase hover:bg-[#E44E12] active:scale-[0.985] transition-[color,background-color,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12]"
+                >
+                  <span>Claim free day pass</span>
+                  <span
+                    aria-hidden="true"
+                    className="inline-block transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5 motion-reduce:transition-none"
+                  >
+                    →
+                  </span>
+                </a>
+                <a
+                  href="#timetable"
+                  className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#16150F] border-b border-[#16150F] pb-1 hover:text-[#E44E12] hover:border-[#E44E12] transition-[color,border-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E44E12]"
+                >
+                  See weekly timetable
+                </a>
+              </div>
+              <p className="font-mono text-[11px] tracking-[0.1em] uppercase text-[#6E6A5E]">
+                No card required <span aria-hidden="true">·</span> Valid 14 days{' '}
+                <span aria-hidden="true">·</span> Show pass code at reception
+              </p>
             </div>
           </div>
 

@@ -1,10 +1,26 @@
 import type {NextConfig} from 'next';
 
+const appUrlHost = (() => {
+  const raw = process.env.APP_URL;
+  if (!raw) return null;
+  try {
+    return new URL(raw).hostname;
+  } catch {
+    return null;
+  }
+})();
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   trailingSlash: false,
   turbopack: {},
+  allowedDevOrigins: [
+    '**.run.app',
+    '**.googleusercontent.com',
+    '**.aistudio.google.com',
+    ...(appUrlHost ? [appUrlHost] : []),
+  ],
   typescript: {
     ignoreBuildErrors: false,
   },
@@ -36,6 +52,31 @@ const nextConfig: NextConfig = {
       {
         source: '/index.html',
         destination: '/',
+        permanent: true,
+      },
+      {
+        source: '/memberships',
+        destination: '/membership',
+        permanent: true,
+      },
+      {
+        source: '/coaches',
+        destination: '/trainers',
+        permanent: true,
+      },
+      {
+        source: '/faq',
+        destination: '/questions',
+        permanent: true,
+      },
+      {
+        source: '/visit',
+        destination: '/contact',
+        permanent: true,
+      },
+      {
+        source: '/classes',
+        destination: '/timetable',
         permanent: true,
       },
     ];

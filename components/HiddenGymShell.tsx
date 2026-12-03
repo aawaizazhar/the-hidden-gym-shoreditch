@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import FaqSection from '@/components/FaqSection';
 import MembershipsSection from '@/components/MembershipsSection';
+import TrainersSection from '@/components/TrainersSection';
 import TrainingIndex from '@/components/TrainingIndex';
 import VisitSection from '@/components/VisitSection';
 import WeeklyTimetable from '@/components/WeeklyTimetable';
@@ -15,7 +16,6 @@ import {
 interface HiddenGymShellProps {
   heroSlot: ReactNode;
   ethosSlot: ReactNode;
-  coachesSlot: ReactNode;
   lettersSlot: ReactNode;
   footerSlot: ReactNode;
 }
@@ -23,7 +23,6 @@ interface HiddenGymShellProps {
 export default function HiddenGymShell({
   heroSlot,
   ethosSlot,
-  coachesSlot,
   lettersSlot,
   footerSlot,
 }: HiddenGymShellProps) {
@@ -76,9 +75,17 @@ export default function HiddenGymShell({
           setSelectedInterest(interestValue)
         }
       />
-      {coachesSlot}
+      <TrainersSection
+        onFilterTimetable={(category) => setSelectedCategory(category)}
+        onClaimPass={(goal) => {
+          setSelectedGoal(goal);
+          setSelectedInterest('First visit: Free Day Pass');
+        }}
+      />
       {lettersSlot}
-      <FaqSection />
+      <FaqSection
+        onClaimFreePass={() => setSelectedInterest(INTEREST_OPTIONS[0])}
+      />
       <VisitSection
         selectedGoal={selectedGoal}
         onGoalChange={setSelectedGoal}

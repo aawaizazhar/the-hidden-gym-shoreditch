@@ -5,6 +5,12 @@ import disciplineClassesImg from '@/src/assets/images/discipline_classes_1796131
 import disciplineMartialArtsImg from '@/src/assets/images/discipline_martial_arts_1796131531482.jpg';
 import disciplinePersonalTrainingImg from '@/src/assets/images/discipline_personal_training_1796131530375.jpg';
 import disciplineTherapiesImg from '@/src/assets/images/discipline_therapies_1796131530991.jpg';
+import trainerCallumReidImg from '@/src/assets/images/trainer_callum_reid_1796322750699.jpg';
+import trainerMayaPatelImg from '@/src/assets/images/trainer_maya_patel_1796322749975.jpg';
+import trainerKenjiSatoImg from '@/src/assets/images/trainer_kenji_sato_1796322750936.jpg';
+import trainerTomokoByrneImg from '@/src/assets/images/trainer_tomoko_byrne_1796322750478.jpg';
+import trainerDavidMensahImg from '@/src/assets/images/trainer_david_mensah_1796322751178.jpg';
+import trainerClaraVanceImg from '@/src/assets/images/trainer_clara_vance_1796322752078.jpg';
 import type { DisciplineCategory } from './scheduleCatalog';
 
 export {
@@ -54,17 +60,32 @@ export interface PassOption {
   id: string;
   label: string;
   priceLabel: string;
+  interestValue: string;
   isFree?: boolean;
 }
 
-export interface CoachProfile {
+export interface TrainingFormatItem {
+  format: string;
+  detail: string;
+}
+
+export interface TrainerProfile {
   id: string;
   indexLabel: string;
   name: string;
   role: string;
   specialties: string;
+  image: StaticImageData;
+  imageAlt: string;
   bio: string;
+  overview: string;
+  specializations: string[];
+  expertise: string[];
+  trainingTypes: TrainingFormatItem[];
   credentials: string;
+  availability: string;
+  timetableCategory?: DisciplineCategory;
+  defaultPassGoal: string;
 }
 
 export interface MemberLetter {
@@ -100,11 +121,11 @@ export const SITE_META = {
 };
 
 export const NAV_ITEMS: NavItem[] = [
-  { num: '01', label: 'Ethos', href: '#ethos' },
-  { num: '02', label: 'Training', href: '#training' },
-  { num: '03', label: 'Timetable', href: '#timetable' },
-  { num: '04', label: 'Memberships', href: '#memberships' },
-  { num: '05', label: 'Visit', href: '#visit' },
+  { num: '01', label: 'Ethos', href: '/ethos' },
+  { num: '02', label: 'Training', href: '/training' },
+  { num: '03', label: 'Timetable', href: '/timetable' },
+  { num: '04', label: 'Membership', href: '/membership' },
+  { num: '05', label: 'Trainers', href: '/trainers' },
 ];
 
 export const TICKER_ITEMS: string[] = [
@@ -273,29 +294,68 @@ export const PASS_OPTIONS: PassOption[] = [
     id: 'flexi-pass',
     label: 'Flexi Pass: ten visits, gym + classes',
     priceLabel: '£40',
+    interestValue: 'Flexi Pass: 10 visits (£40)',
   },
   {
     id: 'day-pass',
     label: 'Day Pass: one visit, everything',
     priceLabel: '£10',
+    interestValue: 'Day Pass (£10)',
   },
   {
     id: 'first-visit',
     label: 'First visit: come and look around',
     priceLabel: 'Free',
+    interestValue: 'First visit: Free Day Pass',
     isFree: true,
   },
 ];
 
-export const COACHES: CoachProfile[] = [
+export const TRAINERS: TrainerProfile[] = [
   {
     id: 'callum-reid',
     indexLabel: 'C.01',
     name: 'Callum Reid',
     role: 'Head Strength Coach',
     specialties: 'Barbell Strength · Powerlifting · 1:1 Coaching',
+    image: trainerCallumReidImg,
+    imageAlt:
+      'Callum Reid standing beside cast iron barbell plates and squat racks in the main brick arch',
     bio: 'Twelve years coaching lifters across East London. Keeps programming straightforward, progressive, and grounded in solid joint mechanics.',
+    overview:
+      'Callum oversees the main strength floor at Copperfield Mews, guiding first-time lifters through safe barbell foundations and helping competitive powerlifters build steady totals without wrecking their joints.',
+    specializations: [
+      'Competition & recreational powerlifting',
+      'Squat, bench press & deadlift mechanics',
+      'Long-horizon strength periodization',
+      'Joint-friendly barbell return after niggles',
+    ],
+    expertise: [
+      'Twelve years coaching East London floor lifters and club powerlifters',
+      'Real-time technical cues on the platform without clunky rigid templates',
+      'Structuring sustainable three-to-four-day training splits around office hours',
+    ],
+    trainingTypes: [
+      {
+        format: '1:1 Strength Coaching',
+        detail:
+          'Custom 8-week lifting blocks with weekly technique checks and steady load progression.',
+      },
+      {
+        format: 'Small-Group Strength Classes',
+        detail:
+          'Coaches Barbell Foundations, Lower Body Strength, and Saturday Heavy Barbell Club.',
+      },
+      {
+        format: 'Floor Check-Ins & Spotting',
+        detail:
+          'On the strength floor during staffed shifts for quick grip, stance, or bracing feedback.',
+      },
+    ],
     credentials: 'UKSCA Accredited · British Weight Lifting Lv.2',
+    availability: 'Mon–Wed, Fri & Sat · Morning and evening floor shifts',
+    timetableCategory: 'Strength',
+    defaultPassGoal: 'Strength floor & free weights',
   },
   {
     id: 'maya-patel',
@@ -303,17 +363,89 @@ export const COACHES: CoachProfile[] = [
     name: 'Maya Patel',
     role: 'Conditioning & Mobility Lead',
     specialties: 'Kettlebells · Vinyasa · Joint Prep',
+    image: trainerMayaPatelImg,
+    imageAlt:
+      'Maya Patel holding a kettlebell inside the natural-light conditioning studio',
     bio: 'Bridges hard conditioning with calm range-of-motion work so desk-bound commuters stay resilient enough to train four days a week.',
+    overview:
+      'Maya runs our conditioning and mobility curriculum so heavy lifters keep their shoulders and hips moving freely, and busy commuters build an athletic engine without burning out.',
+    specializations: [
+      'Hardstyle kettlebell ballistics & grinds',
+      'Sled, ergometer & aerobic threshold work',
+      'Thoracic, hip & shoulder joint mobility',
+      'Vinyasa breathwork & active recovery',
+    ],
+    expertise: [
+      'Functional Range Conditioning (FRCms) end-range strength assessment',
+      'Translating stiff desk posture into pain-free overhead and squat positions',
+      'Scaling mixed-ability small-group engine intervals cleanly for every fitness base',
+    ],
+    trainingTypes: [
+      {
+        format: 'Conditioning & Mobility Classes',
+        detail:
+          'Leads Desk Reset Mobility, Engine & Sled Intervals, Vinyasa for Lifters, and Sunday Breath.',
+      },
+      {
+        format: '1:1 Mobility & Engine Prep',
+        detail:
+          'Individualized joint-range and kettlebell programming built to complement lifting days.',
+      },
+      {
+        format: 'Lunchtime Posture Resets',
+        detail:
+          'Focused 45-minute midday mobility work tailored for E2 studio and office teams.',
+      },
+    ],
     credentials: 'FRCms Mobility Specialist · 500hr Yoga Alliance',
+    availability: 'Mon–Wed, Fri & Sun · Morning, lunchtime and evening slots',
+    timetableCategory: 'Conditioning',
+    defaultPassGoal: 'Group classes & conditioning',
   },
   {
     id: 'kenji-sato',
     indexLabel: 'C.03',
     name: 'Sensei Kenji Sato',
     role: 'Resident Karate Instructor',
-    specialties: 'Traditional Karate · Kata · Junior & Adult Gradings',
+    specialties: 'Traditional Karate · Kata · Gradings',
+    image: trainerKenjiSatoImg,
+    imageAlt:
+      'Sensei Kenji Sato seated in a heavy white cotton karate gi on canvas dojo mats',
     bio: 'Thirty years teaching inside East London dojos. Demands crisp basics, respect on the mat, and an open door for nervous first-timers.',
+    overview:
+      'Sensei Sato leads the resident karate club at Copperfield Mews, holding an unhurried, disciplined space on the canvas mats where adult beginners learn beside seasoned black belts.',
+    specializations: [
+      'Traditional Shotokan & Kyokushin basics',
+      'Kata structure, balance & hip power',
+      'Partner timing & pad fundamentals',
+      'Adult & junior belt grading prep',
+    ],
+    expertise: [
+      'Three decades instructing East London dojo students from white belt to 3rd Dan',
+      'Calm, methodical onboarding for complete beginners and returning martial artists',
+      'Developing posture, timing, and mental composure under controlled pressure',
+    ],
+    trainingTypes: [
+      {
+        format: 'Evening Karate Club Nights',
+        detail:
+          'Monday full club sessions and Wednesday Fundamentals & Kata classes.',
+      },
+      {
+        format: 'Saturday Open Mat & Padwork',
+        detail:
+          'Technical drills, stance refinement, and seasonal kyu and dan grading preparation.',
+      },
+      {
+        format: 'Private Kata & Technique Tuition',
+        detail:
+          'Focused 1:1 mat sessions for grading candidates and advanced syllabus work.',
+      },
+    ],
     credentials: '5th Dan Black Belt · Resident Club Lead',
+    availability: 'Mon & Wed evenings · Sat morning open mat',
+    timetableCategory: 'Martial Arts',
+    defaultPassGoal: 'Martial arts (Karate / Kickboxing)',
   },
   {
     id: 'tomoko-byrne',
@@ -321,17 +453,89 @@ export const COACHES: CoachProfile[] = [
     name: 'Tomoko Byrne',
     role: 'Kickboxing Coach',
     specialties: 'Dutch Kickboxing · Padwork · Footwork',
+    image: trainerTomokoByrneImg,
+    imageAlt:
+      'Tomoko Byrne with cotton hand wraps beside heavy leather bags in the dojo',
     bio: 'Former amateur circuit champion running technical evening sessions that sharpen timing, guard discipline, and cardiovascular grit.',
+    overview:
+      'Tomoko teaches Dutch-style kickboxing rooted in crisp ring footwork, clean punch-to-low-kick combinations, and tight guard habits. Newcomers train safely on pads and bags with zero obligation to spar.',
+    specializations: [
+      'Dutch kickboxing angles & combinations',
+      'Thai pad & heavy bag power mechanics',
+      'Guard discipline, checks & ring defense',
+      'Combat-specific anaerobic conditioning',
+    ],
+    expertise: [
+      'Former UK amateur circuit champion bringing real ring craft to group mats',
+      'Teaching relaxed rotational kicks and crisp boxing fundamentals to first-timers',
+      'Structured partner drills with strict control and optional technical sparring',
+    ],
+    trainingTypes: [
+      {
+        format: 'Evening Padwork & Footwork',
+        detail:
+          'Tuesday Dutch Kickboxing & Pads suitable for beginners and regulars alike.',
+      },
+      {
+        format: 'Sparring & Clinch Sessions',
+        detail:
+          'Thursday controlled technical rounds for members with 6+ months mat experience.',
+      },
+      {
+        format: '1:1 Padwork & Conditioning',
+        detail:
+          'Private 45-minute pad sessions sharp on cardio, stance balance, and combo flow.',
+      },
+    ],
     credentials: 'WAKO Level 3 Coach · First Aid & Safeguarding',
+    availability: 'Tue & Thu evenings · Private daytime pad slots by arrangement',
+    timetableCategory: 'Martial Arts',
+    defaultPassGoal: 'Martial arts (Karate / Kickboxing)',
   },
   {
     id: 'david-mensah',
     indexLabel: 'T.05',
     name: 'Dr. David Mensah',
     role: 'Lead Osteopath',
-    specialties: 'Osteopathy · Sports Rehab · Back & Shoulder Pain',
+    specialties: 'Osteopathy · Sports Rehab · Joint Care',
+    image: trainerDavidMensahImg,
+    imageAlt:
+      'Dr. David Mensah inside the brick and oak osteopathy treatment room',
     bio: 'Works ten steps from the squat racks so treatment connects directly to how you hinge, press, and recover between sessions.',
+    overview:
+      'Dr. Mensah directs our in-house osteopathy room, pairing hands-on joint mobilization with immediate movement testing on the training floor so recovery translates straight back into confident lifting.',
+    specializations: [
+      'Structural osteopathy & joint mobilization',
+      'Lower-back, neck & shoulder pain care',
+      'Myofascial release & dry needling',
+      'Coach-coordinated return-to-lifting plans',
+    ],
+    expertise: [
+      'Master of Osteopathy treating lifters, combat athletes, and desk workers',
+      'Diagnosing load-tolerance bottlenecks across hinges, presses, and overhead work',
+      'Handing practical exercise adjustments directly to your gym coach',
+    ],
+    trainingTypes: [
+      {
+        format: '45 & 60-Min Osteopathy Clinic',
+        detail:
+          'Full orthopaedic assessment, manual treatment, and practical take-home loading plan.',
+      },
+      {
+        format: 'Floor Movement Diagnostics',
+        detail:
+          'Testing painful squat, hinge, or pressing mechanics directly beside the racks.',
+      },
+      {
+        format: 'Preventative Maintenance Sessions',
+        detail:
+          'Regular soft-tissue and joint check-ins at member concession clinic rates.',
+      },
+    ],
     credentials: 'M.Ost (Hons) · GOsC Registered Practitioner',
+    availability: 'Tue–Sat · Daytime and early evening clinic hours',
+    timetableCategory: 'Yoga & Mobility',
+    defaultPassGoal: 'Physiotherapy or osteopathy',
   },
   {
     id: 'clara-vance',
@@ -339,8 +543,44 @@ export const COACHES: CoachProfile[] = [
     name: 'Clara Vance',
     role: 'Sports Physiotherapist',
     specialties: 'Physiotherapy · Return-to-Lifting · Tendon Rehab',
+    image: trainerClaraVanceImg,
+    imageAlt:
+      'Clara Vance holding training notes beside wooden stall bars in the rehab studio',
     bio: 'Helps members navigate stubborn knees, runners’ calves, and post-injury rebuilds without telling them to stop moving altogether.',
+    overview:
+      'Clara focuses on progressive tendon rehabilitation, post-operative knee and shoulder recovery, and durable running mechanics. She keeps injured athletes training safely inside their current pain tolerance.',
+    specializations: [
+      'Achilles, patellar & gluteal tendon rehab',
+      'Post-surgical knee, hip & shoulder care',
+      'Endurance & marathon strength durability',
+      'Spine, hip & shoulder resilience coaching',
+    ],
+    expertise: [
+      'MSc Sports Physiotherapy connecting clinical testing with measurable gym strength',
+      'Building heavy-slow-resistance and isometric blocks for stubborn tendon injuries',
+      'Leading small-group rehab and joint resilience classes on Thursday evenings',
+    ],
+    trainingTypes: [
+      {
+        format: '1:1 Sports Physiotherapy',
+        detail:
+          'Diagnostic evaluation, objective strength testing, and progressive gym rehab blocks.',
+      },
+      {
+        format: 'Spine, Hip & Shoulder Rehab Class',
+        detail:
+          'Weekly Thursday evening small-group movement session in the Mat Studio.',
+      },
+      {
+        format: 'Return-to-Running & Marathon Prep',
+        detail:
+          'Targeted calf, soleus, and plyometric capacity progressions for East London runners.',
+      },
+    ],
     credentials: 'MSc Physiotherapy · MCSP · HCPC Registered',
+    availability: 'Tue, Thu, Fri & Sat · Clinic hours & Thu 18:15 class',
+    timetableCategory: 'Yoga & Mobility',
+    defaultPassGoal: 'Physiotherapy or osteopathy',
   },
 ];
 
@@ -430,5 +670,36 @@ export const VISIT_INFO = {
   emailDisplay: 'frontdesk@hiddengym.london',
   emailHref: 'mailto:frontdesk@hiddengym.london',
 };
+
+export const DISCIPLINE_GOAL_MAP: Record<string, string> = {
+  'strength-floor': 'Strength floor & free weights',
+  classes: 'Group classes & conditioning',
+  'martial-arts': 'Martial arts (Karate / Kickboxing)',
+  'personal-training': 'Personal training (1 : 1)',
+  therapies: 'Physiotherapy or osteopathy',
+};
+
+export function getDisciplineBySlug(slug: string): DisciplineItem | undefined {
+  return DISCIPLINES.find((item) => item.id === slug);
+}
+
+export function getTrainerBySlug(slug: string): TrainerProfile | undefined {
+  return TRAINERS.find((trainer) => trainer.id === slug);
+}
+
+export function getTrainersForDiscipline(
+  discipline: DisciplineItem
+): TrainerProfile[] {
+  const byCategory: Record<string, string[]> = {
+    'strength-floor': ['callum-reid'],
+    classes: ['maya-patel', 'callum-reid'],
+    'martial-arts': ['kenji-sato', 'tomoko-byrne'],
+    'personal-training': ['callum-reid', 'maya-patel', 'tomoko-byrne'],
+    therapies: ['david-mensah', 'clara-vance'],
+  };
+  const ids = byCategory[discipline.id] ?? [];
+  return TRAINERS.filter((trainer) => ids.includes(trainer.id));
+}
+
 
 

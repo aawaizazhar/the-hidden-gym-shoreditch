@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { Calendar, Check, User, X } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowUpRight, Calendar, Check, User, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import EditorialImage from '@/components/EditorialImage';
 import type { DisciplineItem } from '@/data/gymData';
@@ -76,8 +77,8 @@ export default function DisciplineDrawer({
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={prefersReducedMotion ? undefined : { opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0.01 : 0.18, ease: 'easeOut' }}
             onClick={onClose}
             className="fixed inset-0 bg-[#16150F]/55 backdrop-blur-[2px]"
           />
@@ -86,28 +87,44 @@ export default function DisciplineDrawer({
             ref={drawerRef}
             initial={prefersReducedMotion ? false : { x: '100%' }}
             animate={{ x: 0 }}
-            exit={prefersReducedMotion ? undefined : { x: '100%' }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 w-full max-w-[540px] h-full overflow-y-auto bg-[#F3F1EA] text-[#16150F] border-l border-[rgba(22,21,15,0.2)] p-6 sm:p-10 flex flex-col justify-between gap-8"
+            exit={prefersReducedMotion ? { opacity: 0 } : { x: '100%' }}
+            transition={{
+              duration: prefersReducedMotion ? 0.01 : 0.26,
+              ease: [0.16, 1, 0.3, 1],
+            }}
+            className="relative z-10 w-full max-w-[540px] h-full overflow-y-auto bg-[#F3F1EA] text-[#16150F] border-l border-[rgba(22,21,15,0.2)] p-6 sm:p-10 flex flex-col justify-between gap-8 shadow-2xl"
           >
             <div>
-              <div className="flex items-center justify-between gap-4 pb-4 border-b border-[rgba(22,21,15,0.18)]">
-                <div className="flex items-center gap-3 font-mono text-[11px] tracking-[0.14em] uppercase">
-                  <span className="text-[#E44E12]">{discipline.indexLabel}</span>
+              <div className="flex items-center justify-between gap-3 pb-4 border-b border-[rgba(22,21,15,0.18)]">
+                <div className="flex items-center gap-3 font-mono text-[11px] tracking-[0.14em] uppercase min-w-0">
+                  <span className="text-[#E44E12] shrink-0">
+                    {discipline.indexLabel}
+                  </span>
                   <span className="text-[#6E6A5E]" aria-hidden="true">
                     ·
                   </span>
-                  <span className="text-[#6E6A5E]">{discipline.tag}</span>
+                  <span className="text-[#6E6A5E] truncate">
+                    {discipline.tag}
+                  </span>
                 </div>
-                <button
-                  ref={closeButtonRef}
-                  type="button"
-                  onClick={onClose}
-                  aria-label="Close discipline details"
-                  className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] border border-[rgba(22,21,15,0.2)] hover:bg-[#16150F] hover:text-[#F3F1EA] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12] cursor-pointer"
-                >
-                  <X className="w-5 h-5" strokeWidth={1.6} />
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Link
+                    href={`/training/${discipline.id}`}
+                    className="inline-flex items-center gap-1 min-h-[38px] px-2.5 py-1.5 border border-[rgba(22,21,15,0.18)] font-mono text-[10px] tracking-[0.12em] uppercase text-[#16150F] hover:border-[#16150F] hover:text-[#E44E12] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12]"
+                  >
+                    <span>Full page</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.6} />
+                  </Link>
+                  <button
+                    ref={closeButtonRef}
+                    type="button"
+                    onClick={onClose}
+                    aria-label="Close discipline details"
+                    className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] border border-[rgba(22,21,15,0.2)] hover:bg-[#16150F] hover:text-[#F3F1EA] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12] cursor-pointer"
+                  >
+                    <X className="w-5 h-5" strokeWidth={1.6} />
+                  </button>
+                </div>
               </div>
 
               <div className="mt-6">
@@ -122,10 +139,11 @@ export default function DisciplineDrawer({
                 </p>
               </div>
 
-              <div className="mt-6 aspect-[16/10] w-full overflow-hidden border border-[rgba(22,21,15,0.15)]">
+              <div className="group mt-6 aspect-[16/10] w-full overflow-hidden border border-[rgba(22,21,15,0.15)]">
                 <EditorialImage
                   src={discipline.image}
                   alt={discipline.imageAlt}
+                  hoverZoom
                   className="w-full h-full"
                   sizes="(max-width: 640px) 100vw, 460px"
                 />
@@ -198,7 +216,7 @@ export default function DisciplineDrawer({
               <button
                 type="button"
                 onClick={() => onBookPass(discipline)}
-                className="flex-1 inline-flex items-center justify-center min-h-[44px] px-5 py-3 bg-[#16150F] text-[#F3F1EA] font-mono text-[11px] tracking-[0.14em] uppercase hover:bg-[#E44E12] transition-colors cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center min-h-[44px] px-5 py-3 bg-[#16150F] text-[#F3F1EA] font-mono text-[11px] tracking-[0.14em] uppercase hover:bg-[#E44E12] active:scale-[0.985] transition-[color,background-color,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer"
               >
                 Book free first visit →
               </button>
@@ -206,7 +224,7 @@ export default function DisciplineDrawer({
                 <button
                   type="button"
                   onClick={() => onViewTimetable(discipline)}
-                  className="inline-flex items-center justify-center min-h-[44px] px-5 py-3 border border-[#16150F] text-[#16150F] font-mono text-[11px] tracking-[0.14em] uppercase hover:bg-[#16150F] hover:text-[#F3F1EA] transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center min-h-[44px] px-5 py-3 border border-[#16150F] text-[#16150F] font-mono text-[11px] tracking-[0.14em] uppercase hover:bg-[#16150F] hover:text-[#F3F1EA] active:scale-[0.985] transition-[color,background-color,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer"
                 >
                   See timetable
                 </button>

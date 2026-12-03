@@ -8,6 +8,7 @@ interface EditorialImageProps {
   imgClassName?: string;
   preload?: boolean;
   sizes?: string;
+  hoverZoom?: boolean;
 }
 
 export default function EditorialImage({
@@ -17,6 +18,7 @@ export default function EditorialImage({
   imgClassName,
   preload = false,
   sizes = '(max-width: 768px) 100vw, 560px',
+  hoverZoom = false,
 }: EditorialImageProps) {
   const isStaticAsset = typeof src !== 'string';
 
@@ -30,7 +32,12 @@ export default function EditorialImage({
         placeholder={isStaticAsset ? 'blur' : undefined}
         sizes={sizes}
         referrerPolicy="no-referrer"
-        className={cn('object-cover grayscale contrast-[1.08]', imgClassName)}
+        className={cn(
+          'object-cover grayscale contrast-[1.08]',
+          hoverZoom &&
+            'transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100',
+          imgClassName
+        )}
       />
     </div>
   );

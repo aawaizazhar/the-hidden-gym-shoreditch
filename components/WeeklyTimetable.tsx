@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useRef, useState, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   AlertCircle,
   ArrowRight,
@@ -11,11 +12,14 @@ import {
   X,
 } from 'lucide-react';
 import ConfirmDialog from '@/components/ConfirmDialog';
+import RevealOnScroll from '@/components/RevealOnScroll';
 import {
   DAYS_ORDER,
+  INTEREST_OPTIONS,
   PLANNER_EXAMPLES,
   TIMETABLE_CATEGORIES,
   TIMETABLE_SESSIONS,
+  TRAINING_GOALS,
   type ClassSession,
   type DayOfWeek,
   type DisciplineCategory,
@@ -37,18 +41,43 @@ interface TimetablePlanResult {
 }
 
 interface WeeklyTimetableProps {
-  selectedCategory: DisciplineCategory | 'All';
-  onSelectCategory: (category: DisciplineCategory | 'All') => void;
-  onBookClass: (classTitle: string, category: DisciplineCategory) => void;
-  onApplyPlan: (selection: { goal: string; interest: string }) => void;
+  headingLevel?: 'h1' | 'h2';
+  initialCategory?: DisciplineCategory | 'All';
+  selectedCategory?: DisciplineCategory | 'All';
+  onSelectCategory?: (category: DisciplineCategory | 'All') => void;
+  onBookClass?: (classTitle: string, category: DisciplineCategory) => void;
+  onApplyPlan?: (selection: { goal: string; interest: string }) => void;
+}
+
+function categoryToGoal(category: DisciplineCategory): string {
+  if (category === 'Martial Arts') return TRAINING_GOALS[2];
+  if (category === 'Yoga & Mobility' || category === 'Conditioning') {
+    return TRAINING_GOALS[1];
+  }
+  return TRAINING_GOALS[0];
 }
 
 export default function WeeklyTimetable({
+  headingLevel = 'h2',
+  initialCategory = 'All',
   selectedCategory,
   onSelectCategory,
   onBookClass,
   onApplyPlan,
 }: WeeklyTimetableProps) {
+  const router = useRouter();
+  const [internalCategory, setInternalCategory] = useState<
+    DisciplineCategory | 'All'
+  >(initialCategory);
+  const activeCategory = selectedCategory ?? internalCategory;
+  const setCategory = (next: DisciplineCategory | 'All') => {
+    if (onSelectCategory) {
+      onSelectCategory(next);
+    } else {
+      setInternalCategory(next);
+    }
+  };
+
   const [selectedDay, setSelectedDay] = useState<DayOfWeek | 'All'>('All');
   const [promptInput, setPromptInput] = useState('');
   const [plannerStatus, setPlannerStatus] = useState<
@@ -67,10 +96,10 @@ export default function WeeklyTimetable({
     return TIMETABLE_SESSIONS.filter((session) => {
       const matchesDay = selectedDay === 'All' || session.day === selectedDay;
       const matchesCategory =
-        selectedCategory === 'All' || session.category === selectedCategory;
+        activeCategory === 'All' || session.category === activeCategory;
       return matchesDay && matchesCategory;
     });
-  }, [selectedDay, selectedCategory]);
+  }, [selectedDay, activeCategory]);
 
   const plannedSessionIds = useMemo(() => {
     if (!planResult) return new Set<string>();
@@ -131,7 +160,7 @@ export default function WeeklyTimetable({
       setPlanResult(data.plan as TimetablePlanResult);
       setPlannerStatus('success');
       setSelectedDay('All');
-      onSelectCategory('All');
+      setCategory('All');
     } catch {
       setPlannerStatus('error');
       setPlannerError(
@@ -166,28 +195,46 @@ export default function WeeklyTimetable({
 
   const handleApplyToPass = () => {
     if (!planResult) return;
-    onApplyPlan({
-      goal: planResult.recommendedGoal,
-      interest: planResult.recommendedInterest,
-    });
-    setAppliedPlan(true);
-    scrollToSection('visit');
+    if (onApplyPlan) {
+      onApplyPlan({
+        goal: planResult.recommendedGoal,
+        interest: planResult.recommendedInterest,
+      });
+      setAppliedPlan(true);
+      scrollToSection('visit', 'pass-name');
+      return;
+    }
+    router.push(
+      `/contact?goal=${encodeURIComponent(
+        planResult.recommendedGoal
+      )}&interest=${encodeURIComponent(planResult.recommendedInterest)}`
+    );
   };
 
   const handleBookSession = (
     title: string,
     category: DisciplineCategory
   ) => {
-    onBookClass(title, category);
-    scrollToSection('visit');
+    if (onBookClass) {
+      onBookClass(title, category);
+      scrollToSection('visit', 'pass-name');
+      return;
+    }
+    router.push(
+      `/contact?goal=${encodeURIComponent(
+        categoryToGoal(category)
+      )}&interest=${encodeURIComponent(INTEREST_OPTIONS[0])}`
+    );
   };
+
+  const HeadingTag = headingLevel;
 
   return (
     <section
       id="timetable"
       className="max-w-[1400px] mx-auto px-[clamp(20px,4vw,48px)] py-[clamp(72px,10vw,136px)] border-t border-[rgba(22,21,15,0.18)]"
     >
-      <div className="flex items-center gap-4 mb-[clamp(36px,5vw,72px)]">
+      <RevealOnScroll className="flex items-center gap-4 mb-[clamp(36px,5vw,72px)]">
         <span className="font-mono text-[11px] tracking-[0.14em] text-[#E44E12]">
           03
         </span>
@@ -198,20 +245,20 @@ export default function WeeklyTimetable({
           className="flex-1 h-px bg-[rgba(22,21,15,0.18)]"
           aria-hidden="true"
         />
-      </div>
+      </RevealOnScroll>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_minmax(0,38ch)] gap-6 items-end mb-10">
-        <h2 className="font-serif font-normal text-[clamp(2.1rem,4.6vw,3.9rem)] leading-[1.05] tracking-[-0.015em] text-[#16150F] [text-wrap:balance]">
+      <RevealOnScroll className="grid grid-cols-1 lg:grid-cols-[1fr_minmax(0,38ch)] gap-6 items-end mb-10">
+        <HeadingTag className="font-serif font-normal text-[clamp(2.1rem,4.6vw,3.9rem)] leading-[1.05] tracking-[-0.015em] text-[#16150F] [text-wrap:balance]">
           Small rooms,
           <br />
           <em className="italic">real</em> coaching.
-        </h2>
+        </HeadingTag>
         <p className="text-[#6E6A5E]">
           Forty-plus coached sessions every month across strength, conditioning,
           mobility, and martial arts. Capped at 12 spaces so nobody gets lost at
           the back.
         </p>
-      </div>
+      </RevealOnScroll>
 
       {/* Integrated Natural-Language Timetable Planner */}
       <div
@@ -261,12 +308,12 @@ export default function WeeklyTimetable({
             maxLength={500}
             aria-invalid={plannerStatus === 'error'}
             aria-describedby="timetable-planner-hint"
-            className="flex-1 min-w-0 min-h-[46px] bg-[#F3F1EA] border border-[rgba(22,21,15,0.24)] px-4 py-2.5 text-[15px] text-[#16150F] placeholder:text-[#6E6A5E]/70 focus:outline-none focus:border-[#16150F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12]"
+            className="flex-1 min-w-0 min-h-[46px] bg-[#F3F1EA] border border-[rgba(22,21,15,0.24)] px-4 py-2.5 text-[15px] text-[#16150F] placeholder:text-[#6E6A5E]/70 transition-colors duration-200 focus:outline-none focus:border-[#16150F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12]"
           />
           <button
             type="submit"
             disabled={plannerStatus === 'loading'}
-            className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-2.5 bg-[#16150F] text-[#F3F1EA] font-mono text-[11px] tracking-[0.14em] uppercase hover:bg-[#E44E12] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12]"
+            className="group inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-2.5 bg-[#16150F] text-[#F3F1EA] font-mono text-[11px] tracking-[0.14em] uppercase hover:bg-[#E44E12] active:scale-[0.985] transition-[color,background-color,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12]"
           >
             {plannerStatus === 'loading' ? (
               <>
@@ -276,7 +323,7 @@ export default function WeeklyTimetable({
             ) : (
               <>
                 <span>Plan my week</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5 motion-reduce:transition-none" />
               </>
             )}
           </button>
@@ -301,7 +348,7 @@ export default function WeeklyTimetable({
               type="button"
               disabled={plannerStatus === 'loading'}
               onClick={() => handleExampleClick(example)}
-              className="min-h-[36px] px-3 py-1.5 border border-[rgba(22,21,15,0.18)] bg-[#F3F1EA]/80 text-left text-xs text-[#16150F] hover:border-[#16150F] hover:bg-[#F3F1EA] active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12]"
+              className="min-h-[36px] px-3 py-1.5 border border-[rgba(22,21,15,0.18)] bg-[#F3F1EA]/80 text-left text-xs text-[#16150F] hover:border-[#16150F] hover:bg-[#F3F1EA] active:scale-[0.99] transition-[color,background-color,border-color,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12]"
             >
               {example}
             </button>
@@ -313,7 +360,7 @@ export default function WeeklyTimetable({
           <div
             role="status"
             aria-live="polite"
-            className="mt-6 pt-6 border-t border-[rgba(22,21,15,0.2)] space-y-5"
+            className="mt-6 pt-6 border-t border-[rgba(22,21,15,0.2)] space-y-5 animate-editorial-in"
           >
             <div className="space-y-2.5">
               <div className="h-3 w-40 bg-[#16150F]/15 motion-safe:animate-pulse" />
@@ -348,7 +395,7 @@ export default function WeeklyTimetable({
         {plannerStatus === 'error' && plannerError && (
           <div
             role="alert"
-            className="mt-5 p-4 border border-[#E44E12] bg-[#F3F1EA] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-[#16150F]"
+            className="mt-5 p-4 border border-[#E44E12] bg-[#F3F1EA] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-[#16150F] animate-editorial-in"
           >
             <div className="flex items-start gap-2.5">
               <AlertCircle
@@ -361,7 +408,7 @@ export default function WeeklyTimetable({
               <button
                 type="button"
                 onClick={() => requestPlan(promptInput)}
-                className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 border border-[#16150F] font-mono text-[10.5px] tracking-[0.12em] uppercase text-[#16150F] hover:bg-[#16150F] hover:text-[#F3F1EA] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12]"
+                className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 border border-[#16150F] font-mono text-[10.5px] tracking-[0.12em] uppercase text-[#16150F] hover:bg-[#16150F] hover:text-[#F3F1EA] active:scale-[0.98] transition-[color,background-color,transform] duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12]"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Try again</span>
@@ -372,7 +419,7 @@ export default function WeeklyTimetable({
 
         {/* Structured Weekly Plan Output */}
         {plannerStatus !== 'loading' && planResult && (
-          <div className="mt-6 pt-6 border-t border-[rgba(22,21,15,0.2)]">
+          <div className="mt-6 pt-6 border-t border-[rgba(22,21,15,0.2)] animate-editorial-in">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <span className="block font-mono text-[10.5px] tracking-[0.14em] uppercase text-[#E44E12] mb-1">
@@ -401,7 +448,7 @@ export default function WeeklyTimetable({
               {planResult.recommendations.map(({ session, reason }) => (
                 <article
                   key={session.id}
-                  className="bg-[#F3F1EA] border border-[rgba(22,21,15,0.18)] p-4 flex flex-col justify-between gap-2.5"
+                  className="bg-[#F3F1EA] border border-[rgba(22,21,15,0.18)] hover:border-[rgba(22,21,15,0.42)] transition-colors duration-200 p-4 flex flex-col justify-between gap-2.5"
                 >
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tracking-[0.12em] uppercase">
@@ -451,7 +498,7 @@ export default function WeeklyTimetable({
               <button
                 type="button"
                 onClick={handleApplyToPass}
-                className={`inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 text-[#F3F1EA] font-mono text-[11px] tracking-[0.14em] uppercase active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16150F] ${
+                className={`inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 text-[#F3F1EA] font-mono text-[11px] tracking-[0.14em] uppercase active:scale-[0.985] transition-[color,background-color,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16150F] ${
                   appliedPlan
                     ? 'bg-[#16150F] hover:bg-[#E44E12]'
                     : 'bg-[#E44E12] hover:bg-[#16150F]'
@@ -483,7 +530,7 @@ export default function WeeklyTimetable({
               type="button"
               onClick={() => setSelectedDay('All')}
               aria-pressed={selectedDay === 'All'}
-              className={`min-h-[40px] px-3.5 py-2 font-mono text-[11px] tracking-[0.14em] uppercase border active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12] ${
+              className={`min-h-[40px] px-3.5 py-2 font-mono text-[11px] tracking-[0.14em] uppercase border active:scale-[0.98] transition-[color,background-color,border-color,transform] duration-180 ease-[cubic-bezier(0.16,1,0.3,1)] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12] ${
                 selectedDay === 'All'
                   ? 'bg-[#16150F] text-[#F3F1EA] border-[#16150F]'
                   : 'bg-transparent text-[#16150F] border-[rgba(22,21,15,0.2)] hover:border-[#16150F]'
@@ -497,7 +544,7 @@ export default function WeeklyTimetable({
                 type="button"
                 onClick={() => setSelectedDay(day)}
                 aria-pressed={selectedDay === day}
-                className={`min-h-[40px] px-3.5 py-2 font-mono text-[11px] tracking-[0.14em] uppercase border active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12] ${
+                className={`min-h-[40px] px-3.5 py-2 font-mono text-[11px] tracking-[0.14em] uppercase border active:scale-[0.98] transition-[color,background-color,border-color,transform] duration-180 ease-[cubic-bezier(0.16,1,0.3,1)] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12] ${
                   selectedDay === day
                     ? 'bg-[#16150F] text-[#F3F1EA] border-[#16150F]'
                     : 'bg-transparent text-[#16150F] border-[rgba(22,21,15,0.2)] hover:border-[#16150F]'
@@ -521,10 +568,10 @@ export default function WeeklyTimetable({
           >
             <button
               type="button"
-              onClick={() => onSelectCategory('All')}
-              aria-pressed={selectedCategory === 'All'}
-              className={`min-h-[40px] px-3.5 py-2 font-mono text-[11px] tracking-[0.14em] uppercase border active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12] ${
-                selectedCategory === 'All'
+              onClick={() => setCategory('All')}
+              aria-pressed={activeCategory === 'All'}
+              className={`min-h-[40px] px-3.5 py-2 font-mono text-[11px] tracking-[0.14em] uppercase border active:scale-[0.98] transition-[color,background-color,border-color,transform] duration-180 ease-[cubic-bezier(0.16,1,0.3,1)] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12] ${
+                activeCategory === 'All'
                   ? 'bg-[#E44E12] text-[#F3F1EA] border-[#E44E12]'
                   : 'bg-transparent text-[#16150F] border-[rgba(22,21,15,0.2)] hover:border-[#16150F]'
               }`}
@@ -535,10 +582,10 @@ export default function WeeklyTimetable({
               <button
                 key={category}
                 type="button"
-                onClick={() => onSelectCategory(category)}
-                aria-pressed={selectedCategory === category}
-                className={`min-h-[40px] px-3.5 py-2 font-mono text-[11px] tracking-[0.14em] uppercase border active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12] ${
-                  selectedCategory === category
+                onClick={() => setCategory(category)}
+                aria-pressed={activeCategory === category}
+                className={`min-h-[40px] px-3.5 py-2 font-mono text-[11px] tracking-[0.14em] uppercase border active:scale-[0.98] transition-[color,background-color,border-color,transform] duration-180 ease-[cubic-bezier(0.16,1,0.3,1)] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12] ${
+                  activeCategory === category
                     ? 'bg-[#E44E12] text-[#F3F1EA] border-[#E44E12]'
                     : 'bg-transparent text-[#16150F] border-[rgba(22,21,15,0.2)] hover:border-[#16150F]'
                 }`}
@@ -562,12 +609,12 @@ export default function WeeklyTimetable({
             ? ` · ${hiddenPlannedCount} planned hidden by filter`
             : ''}
         </span>
-        {(selectedDay !== 'All' || selectedCategory !== 'All') && (
+        {(selectedDay !== 'All' || activeCategory !== 'All') && (
           <button
             type="button"
             onClick={() => {
               setSelectedDay('All');
-              onSelectCategory('All');
+              setCategory('All');
             }}
             className="inline-flex items-center gap-1.5 min-h-[36px] text-[#E44E12] hover:underline whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12]"
           >
@@ -579,11 +626,11 @@ export default function WeeklyTimetable({
 
       {/* Timetable Rows or Rich Empty State */}
       {filteredSessions.length === 0 ? (
-        <div className="border-y border-[rgba(22,21,15,0.18)] py-14 px-4 text-center space-y-5">
+        <div className="border-y border-[rgba(22,21,15,0.18)] py-14 px-4 text-center space-y-5 animate-editorial-in">
           <p className="font-serif text-2xl text-[#16150F]">
             No{' '}
-            {selectedCategory !== 'All'
-              ? `${selectedCategory.toLowerCase()} `
+            {activeCategory !== 'All'
+              ? `${activeCategory.toLowerCase()} `
               : ''}
             sessions scheduled
             {selectedDay !== 'All' ? ` for ${selectedDay}` : ''}.
@@ -597,43 +644,50 @@ export default function WeeklyTimetable({
               <button
                 type="button"
                 onClick={() => setSelectedDay('All')}
-                className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 border border-[rgba(22,21,15,0.25)] font-mono text-[11px] tracking-[0.12em] uppercase hover:border-[#16150F] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 border border-[rgba(22,21,15,0.25)] font-mono text-[11px] tracking-[0.12em] uppercase hover:border-[#16150F] active:scale-[0.98] transition-[border-color,transform] duration-200 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5 text-[#E44E12]" />
                 <span>Clear day ({selectedDay})</span>
               </button>
             )}
-            {selectedCategory !== 'All' && (
+            {activeCategory !== 'All' && (
               <button
                 type="button"
-                onClick={() => onSelectCategory('All')}
-                className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 border border-[rgba(22,21,15,0.25)] font-mono text-[11px] tracking-[0.12em] uppercase hover:border-[#16150F] transition-colors cursor-pointer"
+                onClick={() => setCategory('All')}
+                className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 border border-[rgba(22,21,15,0.25)] font-mono text-[11px] tracking-[0.12em] uppercase hover:border-[#16150F] active:scale-[0.98] transition-[border-color,transform] duration-200 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5 text-[#E44E12]" />
-                <span>Clear focus ({selectedCategory})</span>
+                <span>Clear focus ({activeCategory})</span>
               </button>
             )}
             <button
               type="button"
               onClick={() => {
                 setSelectedDay('All');
-                onSelectCategory('All');
+                setCategory('All');
               }}
-              className="inline-flex items-center justify-center min-h-[40px] px-5 py-2 bg-[#16150F] text-[#F3F1EA] font-mono text-[11px] tracking-[0.14em] uppercase hover:bg-[#E44E12] transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center min-h-[40px] px-5 py-2 bg-[#16150F] text-[#F3F1EA] font-mono text-[11px] tracking-[0.14em] uppercase hover:bg-[#E44E12] active:scale-[0.98] transition-[color,background-color,transform] duration-200 cursor-pointer"
             >
               Show full week
             </button>
           </div>
         </div>
       ) : (
-        <ul className="border-b border-[rgba(22,21,15,0.18)]">
+        <ul
+          key={`${selectedDay}-${activeCategory}`}
+          className={`border-b border-[rgba(22,21,15,0.18)] ${
+            selectedDay !== 'All' || activeCategory !== 'All'
+              ? 'animate-editorial-in'
+              : ''
+          }`}
+        >
           {filteredSessions.map((session) => {
             const isPlanned = plannedSessionIds.has(session.id);
 
             return (
               <li
                 key={session.id}
-                className={`grid grid-cols-1 md:grid-cols-[90px_130px_1fr_180px_130px] items-start md:items-center gap-3 md:gap-5 py-5 border-t border-[rgba(22,21,15,0.18)] transition-colors px-2 ${
+                className={`group grid grid-cols-1 md:grid-cols-[90px_130px_1fr_180px_130px] items-start md:items-center gap-3 md:gap-5 py-5 border-t border-[rgba(22,21,15,0.18)] transition-colors duration-200 px-2 ${
                   isPlanned
                     ? 'bg-[#E44E12]/[0.06] hover:bg-[#E44E12]/[0.1]'
                     : 'hover:bg-[#16150F]/[0.03]'
@@ -681,10 +735,10 @@ export default function WeeklyTimetable({
                   onClick={() =>
                     handleBookSession(session.title, session.category)
                   }
-                  className="justify-self-start md:justify-self-end inline-flex items-center gap-1.5 min-h-[40px] font-mono text-[11px] tracking-[0.14em] uppercase text-[#16150F] border-b border-[rgba(22,21,15,0.35)] hover:text-[#E44E12] hover:border-[#E44E12] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E44E12]"
+                  className="group/btn justify-self-start md:justify-self-end inline-flex items-center gap-1.5 min-h-[40px] font-mono text-[11px] tracking-[0.14em] uppercase text-[#16150F] border-b border-[rgba(22,21,15,0.35)] hover:text-[#E44E12] hover:border-[#E44E12] active:scale-[0.98] transition-[color,border-color,transform] duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E44E12]"
                 >
                   <span>Try free</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/btn:translate-x-1 motion-reduce:transition-none" />
                 </button>
               </li>
             );
