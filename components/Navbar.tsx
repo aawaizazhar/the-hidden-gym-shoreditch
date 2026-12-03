@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
-import { NAV_ITEMS, SITE_META } from '@/data/gymData';
+import { NAV_ITEMS, SITE_META, VISIT_INFO } from '@/data/gymData';
 
 export default function Navbar() {
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -165,9 +165,9 @@ export default function Navbar() {
 
             <div className="pt-6 space-y-4">
               <p className="font-mono text-[11px] leading-relaxed tracking-[0.1em] uppercase text-[#6E6A5E]">
-                Lion Court, 28 Magdalen St
+                {VISIT_INFO.addressLines[0]}, {VISIT_INFO.addressLines[1]}
                 <br />
-                London SE1 2EN
+                {VISIT_INFO.addressLines[2]}
               </p>
               <a
                 href="#visit"

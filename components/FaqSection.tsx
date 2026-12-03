@@ -2,12 +2,10 @@
 
 import { useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { FAQS } from '@/data/gymData';
 
 export default function FaqSection() {
   const [openId, setOpenId] = useState<string | null>(FAQS[0]?.id ?? null);
-  const prefersReducedMotion = useReducedMotion();
 
   const toggleItem = (id: string) => {
     setOpenId((prev) => (prev === id ? null : id));
@@ -25,7 +23,10 @@ export default function FaqSection() {
         <span className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#16150F]">
           Questions · The Small Print
         </span>
-        <span className="flex-1 h-px bg-[rgba(22,21,15,0.18)]" aria-hidden="true" />
+        <span
+          className="flex-1 h-px bg-[rgba(22,21,15,0.18)]"
+          aria-hidden="true"
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(220px,340px)_1fr] gap-[clamp(32px,5vw,80px)]">
@@ -36,7 +37,7 @@ export default function FaqSection() {
             <em className="italic">answers</em>.
           </h2>
           <p className="text-[#6E6A5E] mt-4 max-w-[30ch]">
-            Everything people ask before walking down Magdalen Street for the
+            Everything people ask before walking down Redchurch Street for the
             first time.
           </p>
         </div>
@@ -81,32 +82,23 @@ export default function FaqSection() {
                   </span>
                 </button>
 
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      id={panelId}
-                      role="region"
-                      aria-labelledby={buttonId}
-                      initial={
-                        prefersReducedMotion
-                          ? false
-                          : { opacity: 0, height: 0 }
-                      }
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={
-                        prefersReducedMotion
-                          ? undefined
-                          : { opacity: 0, height: 0 }
-                      }
-                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                      className="overflow-hidden"
-                    >
-                      <p className="pb-6 pr-10 text-[#6E6A5E] max-w-[62ch] leading-relaxed">
-                        {faq.answer}
-                      </p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <div
+                  id={panelId}
+                  role="region"
+                  aria-labelledby={buttonId}
+                  aria-hidden={!isOpen}
+                  className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ${
+                    isOpen
+                      ? 'grid-rows-[1fr] opacity-100'
+                      : 'grid-rows-[0fr] opacity-0 pointer-events-none'
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <p className="pb-6 pr-10 text-[#6E6A5E] max-w-[62ch] leading-relaxed">
+                      {faq.answer}
+                    </p>
+                  </div>
+                </div>
               </div>
             );
           })}

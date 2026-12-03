@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { INTEREST_OPTIONS, TRAINING_GOALS } from '@/data/scheduleCatalog';
 
 interface LeadPayload {
   name?: unknown;
@@ -40,9 +41,13 @@ export async function POST(request: NextRequest) {
     fieldErrors.email = 'Please enter a valid email address.';
   }
 
-  if (!goal) {
-    fieldErrors.goal = 'Please select what you are coming in for.';
+  if (!goal || !TRAINING_GOALS.includes(goal)) {
+    fieldErrors.goal = 'Please select a valid training focus.';
   }
+
+  const validInterest = INTEREST_OPTIONS.includes(interest)
+    ? interest
+    : INTEREST_OPTIONS[0];
 
   if (Object.keys(fieldErrors).length > 0) {
     return NextResponse.json(
@@ -56,7 +61,7 @@ export async function POST(request: NextRequest) {
   }
 
   const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-  const passCode = `SE1-${randomSuffix}`;
+  const passCode = `E2-${randomSuffix}`;
   const validDate = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
   const validUntil = validDate.toLocaleDateString('en-GB', {
     day: 'numeric',
@@ -73,9 +78,9 @@ export async function POST(request: NextRequest) {
         name,
         email,
         goal,
-        interest: interest || 'First visit: Free Day Pass',
+        interest: validInterest,
       },
-      message: `Your free day pass (${passCode}) is reserved for ${name}. Show this code at Lion Court reception within 14 days.`,
+      message: `Your free day pass (${passCode}) is reserved for ${name}. Show this code at Copperfield Mews reception within 14 days.`,
     },
     { status: 201 }
   );

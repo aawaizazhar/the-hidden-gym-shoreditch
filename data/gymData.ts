@@ -88,15 +88,15 @@ export interface OpeningHourRow {
 
 export const SITE_META = {
   brandName: 'The Hidden Gym',
-  locationShort: 'Lion Court, 28 Magdalen St, SE1',
-  independentTag: 'Independent · Est. London Bridge',
+  locationShort: 'Copperfield Mews, 14 Redchurch St, E2',
+  independentTag: 'Independent · Est. Shoreditch',
   noFeesTag: 'No contracts · No joining fees',
-  volLabel: 'Vol. 01 · A unique gym in London SE1',
-  coordinates: '51.5031° N, 0.0843° W',
+  volLabel: 'Vol. 01 · A unique gym in London E2',
+  coordinates: '51.5245° N, 0.0751° W',
   heroImage: heroGymFloorImg,
-  heroImageAlt: 'The strength floor at The Hidden Gym in Lion Court, London SE1',
-  heroFigCaptionLeft: 'Fig. 01 · The floor, Lion Court',
-  heroFigCaptionRight: 'SE1',
+  heroImageAlt: 'The strength floor at The Hidden Gym in Copperfield Mews, London E2',
+  heroFigCaptionLeft: 'Fig. 01 · The floor, Copperfield Mews',
+  heroFigCaptionRight: 'E2',
 };
 
 export const NAV_ITEMS: NavItem[] = [
@@ -112,7 +112,7 @@ export const TICKER_ITEMS: string[] = [
   'No joining fees',
   'No admin fees',
   'First day free',
-  'Two minutes from London Bridge',
+  'Three minutes from Shoreditch High St',
   'Open seven days',
 ];
 
@@ -123,7 +123,7 @@ export const ETHOS_CONTENT = {
   ledePrefix:
     'A room where the coaches know your name, your last lift and your ',
   ledeAccent: 'bad knee',
-  ledeSuffix: ', hidden in plain sight at Lion Court, between the bridges.',
+  ledeSuffix: ', hidden in plain sight at Copperfield Mews, off Redchurch Street.',
   paragraphs: [
     "We built the gym we couldn't find: serious equipment and serious coaching, without the mirrors-and-menus attitude. Train alone, join a class, learn a martial art, or get patched up by our in-house therapists when life lands on you.",
     'Every membership rolls month to month. Leave whenever. Stay because you want to. Most stay for years.',
@@ -134,7 +134,7 @@ export const ETHOS_STATS: StatItem[] = [
   { value: '0', label: 'Contracts, ever' },
   { value: '40', accentSuffix: '+', label: 'Classes a month' },
   { value: '5', label: 'Disciplines, one roof' },
-  { value: '2', label: 'Min from London Bridge' },
+  { value: '3', label: 'Min from Shoreditch High St' },
 ];
 
 export const DISCIPLINES: DisciplineItem[] = [
@@ -202,7 +202,7 @@ export const DISCIPLINES: DisciplineItem[] = [
     image: disciplineMartialArtsImg,
     imageAlt: 'Martial arts students training pad work on canvas dojo mats',
     overview:
-      'Home to longstanding independent Southwark clubs teaching traditional Kyokushin/Shotokan karate, Dutch-style kickboxing, and grappling fundamentals on dedicated canvas mats.',
+      'Home to longstanding independent East London clubs teaching traditional Kyokushin/Shotokan karate, Dutch-style kickboxing, and grappling fundamentals on dedicated canvas mats.',
     highlights: [
       'Resident black-belt sensei and competitive ring coaches with decades on the mat',
       'Structured belt gradings alongside welcoming beginner fundamentals nights',
@@ -256,7 +256,7 @@ export const DISCIPLINES: DisciplineItem[] = [
       'Registered Osteopathy, Sports Physiotherapy, and Deep-Tissue Soft Work',
       'Joint mobilization, dry needling, and return-to-barbell rehabilitation plans',
       'Direct coordination between your therapist and gym coach',
-      'Open to members and local SE1 residents without needing a gym membership',
+      'Open to members and local E2 residents without needing a gym membership',
     ],
     scheduleSummary: 'Clinic appointments Tue–Sat, daytime and early evening',
     includedInPlans: [
@@ -294,7 +294,7 @@ export const COACHES: CoachProfile[] = [
     name: 'Callum Reid',
     role: 'Head Strength Coach',
     specialties: 'Barbell Strength · Powerlifting · 1:1 Coaching',
-    bio: 'Twelve years coaching lifters across South London. Keeps programming straightforward, progressive, and grounded in solid joint mechanics.',
+    bio: 'Twelve years coaching lifters across East London. Keeps programming straightforward, progressive, and grounded in solid joint mechanics.',
     credentials: 'UKSCA Accredited · British Weight Lifting Lv.2',
   },
   {
@@ -312,7 +312,7 @@ export const COACHES: CoachProfile[] = [
     name: 'Sensei Kenji Sato',
     role: 'Resident Karate Instructor',
     specialties: 'Traditional Karate · Kata · Junior & Adult Gradings',
-    bio: 'Thirty years teaching inside London Bridge dojos. Demands crisp basics, respect on the mat, and an open door for nervous first-timers.',
+    bio: 'Thirty years teaching inside East London dojos. Demands crisp basics, respect on the mat, and an open door for nervous first-timers.',
     credentials: '5th Dan Black Belt · Resident Club Lead',
   },
   {
@@ -386,7 +386,7 @@ export const FAQS: FaqItem[] = [
     category: 'First Visit',
     question: 'What is included in my free first day pass?',
     answer:
-      'Your first visit is completely free. Come down to Lion Court, meet the team on the desk, use the strength floor, or jump into a scheduled class on the timetable. No hard sell at the end.',
+      'Your first visit is completely free. Come down to Copperfield Mews, meet the team on the desk, use the strength floor, or jump into a scheduled class on the timetable. No hard sell at the end.',
   },
   {
     id: 'martial-arts-gear',
@@ -400,7 +400,7 @@ export const FAQS: FaqItem[] = [
     category: 'Therapies',
     question: 'Can I book physiotherapy or osteopathy without being a gym member?',
     answer:
-      'Yes. Our in-house clinic room is open to everyone in SE1 and beyond. Gym members receive concession rates on 45-minute and 60-minute appointments.',
+      'Yes. Our in-house clinic room is open to everyone in E2 and beyond. Gym members receive concession rates on 45-minute and 60-minute appointments.',
   },
   {
     id: 'peak-times',
@@ -413,22 +413,22 @@ export const FAQS: FaqItem[] = [
 
 export const VISIT_INFO = {
   kickerNo: '08',
-  kickerTitle: 'Visit · Between the Bridges',
+  kickerTitle: 'Visit · Off Redchurch Street',
   addressLines: [
-    'Lion Court',
-    '28 Magdalen Street',
-    'London SE1 2EN',
-    '2 min from London Bridge · 5 min from Tower Bridge',
+    'Copperfield Mews',
+    '14 Redchurch Street',
+    'London E2 7DP',
+    '3 min from Shoreditch High St · 6 min from Liverpool St',
   ],
   hours: [
     { days: 'Mon – Fri', hours: '06:30 – 21:00' },
     { days: 'Saturday', hours: '09:00 – 17:00' },
     { days: 'Sunday', hours: '09:30 – 15:30' },
   ] as OpeningHourRow[],
-  phoneDisplay: '020 7403 5979',
-  phoneHref: 'tel:+442074035979',
-  emailDisplay: 'manager@hiddengym.co.uk',
-  emailHref: 'mailto:manager@hiddengym.co.uk',
+  phoneDisplay: '020 7946 0418',
+  phoneHref: 'tel:+442079460418',
+  emailDisplay: 'frontdesk@hiddengym.london',
+  emailHref: 'mailto:frontdesk@hiddengym.london',
 };
 
 

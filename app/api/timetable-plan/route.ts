@@ -90,7 +90,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false, error: message }, { status: 503 });
   }
 
-  const systemInstruction = `You are the head coaching desk at The Hidden Gym in London SE1 (Lion Court, 28 Magdalen Street, two minutes from London Bridge).
+  const systemInstruction = `You are the head coaching desk at The Hidden Gym in London E2 (Copperfield Mews, 14 Redchurch Street, three minutes from Shoreditch High Street).
 Your job is to recommend a realistic weekly training mix (2 to 4 sessions) drawn STRICTLY from the provided TIMETABLE_SESSIONS JSON based on the visitor's request.
 
 Rules:
@@ -300,7 +300,7 @@ Rules:
 
     const plan: TimetablePlanResult = {
       headline: sanitizeNoEmDash(
-        parsed.headline?.trim() || 'Your weekly mix at Lion Court'
+        parsed.headline?.trim() || 'Your weekly mix at Copperfield Mews'
       ),
       rationale: sanitizeNoEmDash(
         parsed.rationale?.trim() ||

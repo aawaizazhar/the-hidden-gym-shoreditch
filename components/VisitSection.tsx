@@ -99,7 +99,7 @@ export default function VisitSection({
     } catch {
       setStatus('error');
       setFormError(
-        'Network error while reserving your pass. Please check your connection or call 020 7403 5979.'
+        `Network error while reserving your pass. Please check your connection or call ${VISIT_INFO.phoneDisplay}.`
       );
     }
   };

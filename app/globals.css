@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 
 @theme inline {
   --color-paper: #F3F1EA;
@@ -67,6 +66,15 @@ body {
   }
 }
 
+@keyframes hero-reveal {
+  from {
+    transform: translateY(120%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
 .animate-ticker {
   display: flex;
   width: max-content;
@@ -77,12 +85,22 @@ body {
   animation: hero-breathe 22s ease-in-out infinite alternate;
 }
 
+.animate-hero-reveal {
+  animation: hero-reveal 0.85s cubic-bezier(0.2, 0.65, 0.2, 1) both;
+}
+
+.animate-hero-reveal-delayed {
+  animation: hero-reveal 0.85s 0.1s cubic-bezier(0.2, 0.65, 0.2, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .animate-ticker,
-  .animate-breathe {
+  .animate-breathe,
+  .animate-hero-reveal,
+  .animate-hero-reveal-delayed {
     animation: none !important;
   }
 }

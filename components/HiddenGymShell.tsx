@@ -52,7 +52,7 @@ export default function HiddenGymShell({
   };
 
   return (
-    <main className="overflow-x-clip">
+    <main id="main-content" tabIndex={-1} className="overflow-x-clip focus:outline-none">
       {heroSlot}
       {ethosSlot}
       <TrainingIndex

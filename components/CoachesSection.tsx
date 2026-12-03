@@ -24,7 +24,7 @@ export default function CoachesSection() {
         </h2>
         <p className="text-[#6E6A5E]">
           Strength coaches, resident martial arts instructors, and registered
-          in-house therapists working under the same roof at Lion Court.
+          in-house therapists working under the same roof at Copperfield Mews.
         </p>
       </div>
 

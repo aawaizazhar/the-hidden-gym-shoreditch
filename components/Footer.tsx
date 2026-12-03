@@ -106,9 +106,9 @@ export default function Footer() {
               Contact
             </h4>
             <p className="text-[0.95rem] leading-[2] text-[#6E6A5E]">
-              Lion Court, 28 Magdalen St
+              {VISIT_INFO.addressLines[0]}, {VISIT_INFO.addressLines[1]}
               <br />
-              London SE1 2EN
+              {VISIT_INFO.addressLines[2]}
             </p>
             <div className="flex flex-col space-y-1 mt-1">
               <a
@@ -135,7 +135,7 @@ export default function Footer() {
                 href="#visit"
                 className="text-[0.95rem] leading-[2] text-[#6E6A5E] w-fit border-b border-transparent hover:text-[#E44E12] hover:border-[#E44E12] transition-colors"
               >
-                Lion Court Reception
+                Copperfield Mews Reception
               </a>
               <a
                 href="#faq"
@@ -154,7 +154,7 @@ export default function Footer() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[rgba(22,21,15,0.18)] pt-5 font-mono text-[11px] tracking-[0.14em] uppercase text-[#6E6A5E]">
-          <span>© 2026 The Hidden Gym · Made in SE1</span>
+          <span>© 2026 The Hidden Gym · Made in E2</span>
           <span>No contracts. No hidden fees.</span>
           <a
             href="#top"
