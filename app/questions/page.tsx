@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
-import FaqSection from '@/components/FaqSection';
+import QuestionsDirectory from '@/components/QuestionsDirectory';
 import SubpageShell from '@/components/SubpageShell';
-import { FAQS } from '@/data/gymData';
+import { EXTENDED_FAQS } from '@/data/expandedContent';
 import { buildPageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Questions & Small Print',
+  title: 'Questions & Practical Answers',
   description:
-    'Answers on rolling monthly memberships, free first day passes, martial arts loan gear, clinic access, and strength floor hours in Copperfield Mews.',
+    'Complete answers on rolling memberships, free first day passes, class booking, strength floor equipment, martial arts loan gear, and clinic access in E2.',
   path: '/questions',
 });
 
@@ -15,7 +15,7 @@ export default function QuestionsPage() {
   const faqJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: FAQS.map((faq) => ({
+    mainEntity: EXTENDED_FAQS.map((faq) => ({
       '@type': 'Question',
       name: faq.question,
       acceptedAnswer: {
@@ -36,7 +36,7 @@ export default function QuestionsPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
-      <FaqSection headingLevel="h1" />
+      <QuestionsDirectory />
     </SubpageShell>
   );
 }

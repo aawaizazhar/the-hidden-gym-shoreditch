@@ -50,7 +50,7 @@ export default function Footer() {
                 href="/membership"
                 className="text-[0.95rem] leading-[2] text-[#6E6A5E] w-fit border-b border-transparent hover:text-[#E44E12] hover:border-[#E44E12] transition-[color,border-color] duration-200"
               >
-                Memberships
+                Membership
               </Link>
               <Link
                 href="/trainers"
@@ -59,16 +59,16 @@ export default function Footer() {
                 Trainers
               </Link>
               <Link
-                href="/letters"
+                href="/first-visit"
                 className="text-[0.95rem] leading-[2] text-[#6E6A5E] w-fit border-b border-transparent hover:text-[#E44E12] hover:border-[#E44E12] transition-[color,border-color] duration-200"
               >
-                Letters
+                First Visit
               </Link>
               <Link
-                href="/contact"
+                href="/questions"
                 className="text-[0.95rem] leading-[2] text-[#6E6A5E] w-fit border-b border-transparent hover:text-[#E44E12] hover:border-[#E44E12] transition-[color,border-color] duration-200"
               >
-                Visit &amp; Contact
+                Questions
               </Link>
             </div>
           </div>
@@ -138,26 +138,21 @@ export default function Footer() {
 
           <div>
             <h4 className="font-mono text-[10.5px] tracking-[0.16em] uppercase text-[#6E6A5E] mb-4">
-              Elsewhere
+              Hours &amp; Visit
             </h4>
-            <div className="flex flex-col space-y-1">
+            <div className="space-y-1 text-[0.95rem] leading-[1.9] text-[#6E6A5E] tabular-nums">
+              {VISIT_INFO.hours.map((row) => (
+                <p key={row.days}>
+                  {row.days}: {row.hours}
+                </p>
+              ))}
+            </div>
+            <div className="mt-3">
               <Link
                 href="/contact"
-                className="text-[0.95rem] leading-[2] text-[#6E6A5E] w-fit border-b border-transparent hover:text-[#E44E12] hover:border-[#E44E12] transition-[color,border-color] duration-200"
+                className="text-[0.95rem] leading-[2] text-[#16150F] w-fit border-b border-[#16150F] hover:text-[#E44E12] hover:border-[#E44E12] transition-[color,border-color] duration-200"
               >
-                Copperfield Mews Reception
-              </Link>
-              <Link
-                href="/questions"
-                className="text-[0.95rem] leading-[2] text-[#6E6A5E] w-fit border-b border-transparent hover:text-[#E44E12] hover:border-[#E44E12] transition-[color,border-color] duration-200"
-              >
-                The Small Print (FAQ)
-              </Link>
-              <Link
-                href="/membership"
-                className="text-[0.95rem] leading-[2] text-[#6E6A5E] w-fit border-b border-transparent hover:text-[#E44E12] hover:border-[#E44E12] transition-[color,border-color] duration-200"
-              >
-                Monthly Ledger
+                Reserve free day pass →
               </Link>
             </div>
           </div>

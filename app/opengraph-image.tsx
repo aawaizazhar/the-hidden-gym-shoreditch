@@ -71,7 +71,7 @@ export default function OpenGraphImage() {
               fontFamily: 'sans-serif',
             }}
           >
-            Independent strength floor, forty-plus classes, martial arts, and in-house therapies three minutes from Shoreditch High Street.
+            Independent strength floor, 18 weekly classes (70+ a month), martial arts, and in-house therapies three minutes from Shoreditch High Street.
           </div>
         </div>
 

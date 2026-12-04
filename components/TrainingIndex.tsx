@@ -23,7 +23,7 @@ const DisciplineDrawer = dynamic(
 
 interface TrainingIndexProps {
   headingLevel?: 'h1' | 'h2';
-  onFilterTimetable?: (category: DisciplineCategory) => void;
+  onFilterTimetable?: (category: DisciplineCategory | 'All') => void;
   onClaimPass?: (goal: string) => void;
 }
 
@@ -126,7 +126,7 @@ export default function TrainingIndex({
     }
 
     router.push(
-      category
+      category && category !== 'All'
         ? `/timetable?category=${encodeURIComponent(category)}`
         : '/timetable'
     );

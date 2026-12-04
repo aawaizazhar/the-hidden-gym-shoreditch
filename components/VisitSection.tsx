@@ -98,6 +98,14 @@ export default function VisitSection({
   const emailInputRef = useRef<HTMLInputElement>(null);
 
   const isFreePassSelected = activeInterest === INTEREST_OPTIONS[0];
+  const isEnquiryOnlyGoal =
+    activeGoal === 'Physiotherapy or osteopathy' ||
+    activeGoal === 'Personal training (1 : 1)';
+  const confirmedIsEnquiry =
+    confirmedPass?.goal === 'Physiotherapy or osteopathy' ||
+    confirmedPass?.goal === 'Personal training (1 : 1)';
+  const confirmedIsFreePass =
+    !confirmedIsEnquiry && confirmedPass?.interest === INTEREST_OPTIONS[0];
 
   const validateField = (
     field: 'name' | 'email' | 'goal',
@@ -179,7 +187,7 @@ export default function VisitSection({
         setFieldErrors(data.fieldErrors || {});
         setFormError(
           data.error ||
-            'Could not reserve your day pass right now. Please try again.'
+            'Could not reserve your visit right now. Please try again.'
         );
         return;
       }
@@ -319,18 +327,26 @@ export default function VisitSection({
               >
                 <div className="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.14em] uppercase text-[#E44E12]">
                   <CheckCircle2 className="w-4 h-4" strokeWidth={1.8} />
-                  <span>Pass reserved</span>
+                  <span>
+                    {confirmedIsEnquiry
+                      ? 'Visit enquiry ready'
+                      : confirmedIsFreePass
+                        ? 'Free pass reserved'
+                        : 'Visit reserved'}
+                  </span>
                 </div>
 
                 <p className="font-serif italic text-[clamp(1.6rem,2.6vw,2.1rem)] leading-[1.3] text-[#16150F]">
-                  See you on the floor<span className="text-[#E44E12]">.</span>
+                  See you at Copperfield Mews<span className="text-[#E44E12]">.</span>
                   <br />
-                  Your visit code is ready below.
+                  Your reception code is ready below.
                 </p>
 
                 <dl className="border-y border-[rgba(22,21,15,0.18)] py-4 space-y-2.5 font-mono text-[11.5px] tracking-[0.08em]">
                   <div className="flex items-center justify-between gap-4">
-                    <dt className="uppercase text-[#6E6A5E]">Pass code</dt>
+                    <dt className="uppercase text-[#6E6A5E]">
+                      {confirmedIsEnquiry ? 'Visit reference' : 'Pass code'}
+                    </dt>
                     <dd className="flex items-center gap-2.5 text-[#16150F] font-medium tabular-nums">
                       <span>{confirmedPass.passCode}</span>
                       <button
@@ -366,9 +382,13 @@ export default function VisitSection({
                     </dd>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <dt className="uppercase text-[#6E6A5E]">Selected pass</dt>
+                    <dt className="uppercase text-[#6E6A5E]">
+                      {confirmedIsEnquiry ? 'Enquiry path' : 'Selected pass'}
+                    </dt>
                     <dd className="text-[#16150F] text-right">
-                      {confirmedPass.interest}
+                      {confirmedIsEnquiry
+                        ? 'Individual session enquiry (no card charged)'
+                        : confirmedPass.interest}
                     </dd>
                   </div>
                 </dl>
@@ -394,13 +414,16 @@ export default function VisitSection({
             ) : (
               <form onSubmit={handleSubmit} noValidate>
                 <h3 className="font-serif font-normal text-[clamp(1.6rem,2.6vw,2.2rem)] text-[#16150F]">
-                  {isFreePassSelected
-                    ? 'Claim a free day pass.'
-                    : 'Reserve your visit & pass.'}
+                  {isEnquiryOnlyGoal
+                    ? 'Enquire or book a visit.'
+                    : isFreePassSelected
+                      ? 'Claim a free day pass.'
+                      : 'Reserve your visit & pass.'}
                 </h3>
                 <p className="mt-2 text-sm text-[#6E6A5E] leading-relaxed">
-                  Takes twenty seconds. We issue an instant reception code valid
-                  for 14 days with zero obligation.
+                  {isEnquiryOnlyGoal
+                    ? 'Takes twenty seconds. We issue an instant 14-day reception enquiry code with no online payment; clinic and 1:1 coaching fees are agreed on site.'
+                    : 'Takes twenty seconds. We issue an instant reception code valid for 14 days with zero obligation.'}
                 </p>
 
                 {/* Pre-selected Pass / Plan Context Bar */}
@@ -409,7 +432,9 @@ export default function VisitSection({
                     <div className="min-w-0 font-mono text-[11px] tracking-[0.08em] uppercase">
                       <span className="text-[#6E6A5E] mr-2">Selected:</span>
                       <span className="text-[#16150F] font-medium">
-                        {activeInterest}
+                        {isEnquiryOnlyGoal
+                          ? `${activeGoal} · Individual enquiry`
+                          : activeInterest}
                       </span>
                     </div>
                     <button
@@ -651,14 +676,20 @@ export default function VisitSection({
                     {status === 'submitting' ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Reserving your pass…</span>
+                        <span>
+                          {isEnquiryOnlyGoal
+                            ? 'Sending visit enquiry…'
+                            : 'Reserving your pass…'}
+                        </span>
                       </>
                     ) : (
                       <>
                         <span>
-                          {isFreePassSelected
-                            ? 'Send my free day pass'
-                            : 'Reserve my visit & pass'}
+                          {isEnquiryOnlyGoal
+                            ? 'Enquire or book visit'
+                            : isFreePassSelected
+                              ? 'Send my free day pass'
+                              : 'Reserve my visit & pass'}
                         </span>
                         <ArrowRight className="w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1 motion-reduce:transition-none" />
                       </>
@@ -677,14 +708,18 @@ export default function VisitSection({
 
       <ConfirmDialog
         open={confirmResetOpen}
-        title="Clear this reserved day pass?"
+        title={
+          confirmedIsFreePass
+            ? 'Clear this reserved day pass?'
+            : 'Clear this visit reservation?'
+        }
         description={
           confirmedPass
-            ? `Your pass code ${confirmedPass.passCode} will be cleared from this screen so you can register a new guest. Copy it first if you still need it.`
+            ? `Your reception code ${confirmedPass.passCode} will be cleared from this screen so you can register a new guest. Copy it first if you still need it.`
             : 'This will reset the reservation form for another guest.'
         }
         confirmLabel="Register new guest"
-        cancelLabel="Keep pass"
+        cancelLabel={confirmedIsFreePass ? 'Keep pass' : 'Keep reservation'}
         onConfirm={handleConfirmReset}
         onCancel={() => setConfirmResetOpen(false)}
       />

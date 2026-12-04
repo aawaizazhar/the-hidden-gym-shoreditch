@@ -264,7 +264,7 @@ export default function TrainerDrawer({
                 onClick={() => onBookPass(trainer)}
                 className="group flex-1 inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 bg-[#16150F] text-[#F3F1EA] font-mono text-[11px] tracking-[0.14em] uppercase hover:bg-[#E44E12] active:scale-[0.985] transition-[color,background-color,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12]"
               >
-                <span>Book free session</span>
+                <span>{trainer.visitCtaLabel}</span>
                 <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5 motion-reduce:transition-none" />
               </button>
               {trainer.timetableCategory && (

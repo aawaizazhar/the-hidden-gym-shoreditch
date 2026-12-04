@@ -254,9 +254,9 @@ export default function WeeklyTimetable({
           <em className="italic">real</em> coaching.
         </HeadingTag>
         <p className="text-[#6E6A5E]">
-          Forty-plus coached sessions every month across strength, conditioning,
-          mobility, and martial arts. Capped at 12 spaces so nobody gets lost at
-          the back.
+          18 coached sessions every week (70+ a month) across strength,
+          conditioning, mobility, and martial arts. Capped at 12 spaces so
+          nobody gets lost at the back.
         </p>
       </RevealOnScroll>
 
@@ -506,7 +506,13 @@ export default function WeeklyTimetable({
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>
-                  {appliedPlan ? 'Applied to free pass ✓' : 'Apply to free pass →'}
+                  {appliedPlan
+                    ? planResult.recommendedInterest === INTEREST_OPTIONS[0]
+                      ? 'Applied to free pass ✓'
+                      : 'Applied to visit form ✓'
+                    : planResult.recommendedInterest === INTEREST_OPTIONS[0]
+                      ? 'Apply to free pass →'
+                      : 'Apply to visit form →'}
                 </span>
               </button>
             </div>

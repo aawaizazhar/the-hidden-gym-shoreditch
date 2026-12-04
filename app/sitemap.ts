@@ -13,7 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/timetable', priority: 0.9 },
     { path: '/membership', priority: 0.9 },
     { path: '/trainers', priority: 0.85 },
-    { path: '/letters', priority: 0.7 },
+    { path: '/first-visit', priority: 0.85 },
     { path: '/questions', priority: 0.75 },
     { path: '/contact', priority: 0.95 },
   ];

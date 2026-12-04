@@ -54,7 +54,7 @@ export default function MembershipsSection({
           04
         </span>
         <span className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#16150F]">
-          Memberships · The Ledger
+          Membership · The Ledger
         </span>
         <span
           className="flex-1 h-px bg-[rgba(22,21,15,0.18)]"

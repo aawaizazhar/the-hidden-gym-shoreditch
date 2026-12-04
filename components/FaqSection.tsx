@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Minus, Plus } from 'lucide-react';
 import RevealOnScroll from '@/components/RevealOnScroll';
@@ -144,9 +145,25 @@ export default function FaqSection({
             delayMs={120}
             className="mt-8 pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
           >
-            <p className="font-serif text-lg text-[#16150F]">
-              Prefer to see the room before deciding?
-            </p>
+            <div className="space-y-1">
+              <p className="font-serif text-lg text-[#16150F]">
+                Prefer to see the room before deciding?
+              </p>
+              <div className="flex flex-wrap items-center gap-4 font-mono text-[10.5px] tracking-[0.12em] uppercase text-[#6E6A5E]">
+                <Link
+                  href="/questions"
+                  className="hover:text-[#E44E12] transition-colors"
+                >
+                  Browse all 13 questions →
+                </Link>
+                <Link
+                  href="/first-visit"
+                  className="hover:text-[#E44E12] transition-colors"
+                >
+                  First visit guide →
+                </Link>
+              </div>
+            </div>
             <div className="flex flex-wrap items-center gap-4">
               <button
                 type="button"

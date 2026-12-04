@@ -53,7 +53,8 @@ export interface DisciplineItem {
   scheduleSummary: string;
   includedInPlans: string[];
   leadCoach: string;
-  timetableCategory?: DisciplineCategory;
+  visitCtaLabel: string;
+  timetableCategory?: DisciplineCategory | 'All';
 }
 
 export interface PassOption {
@@ -84,6 +85,7 @@ export interface TrainerProfile {
   trainingTypes: TrainingFormatItem[];
   credentials: string;
   availability: string;
+  visitCtaLabel: string;
   timetableCategory?: DisciplineCategory;
   defaultPassGoal: string;
 }
@@ -153,7 +155,7 @@ export const ETHOS_CONTENT = {
 
 export const ETHOS_STATS: StatItem[] = [
   { value: '0', label: 'Contracts, ever' },
-  { value: '40', accentSuffix: '+', label: 'Classes a month' },
+  { value: '18', label: 'Weekly classes (70+ a month)' },
   { value: '5', label: 'Disciplines, one roof' },
   { value: '3', label: 'Min from Shoreditch High St' },
 ];
@@ -178,12 +180,15 @@ export const DISCIPLINES: DisciplineItem[] = [
     ],
     scheduleSummary: 'Open Mon–Fri 06:30–21:00 · Sat 09:00–17:00 · Sun 09:30–15:30',
     includedInPlans: [
+      'First visit: Free Day Pass',
+      'Day Pass (£10)',
+      'Flexi Pass: 10 visits (£40)',
       'Gym + Classes (£35/mo)',
       'Full: Single Martial Art (£60/mo)',
       'Full: All Martial Arts (£75/mo)',
-      'Flexi & Day Passes',
     ],
     leadCoach: 'Callum Reid · Head Strength Coach',
+    visitCtaLabel: 'Book free first visit',
     timetableCategory: 'Strength',
   },
   {
@@ -196,47 +201,53 @@ export const DISCIPLINES: DisciplineItem[] = [
     image: disciplineClassesImg,
     imageAlt: 'Small-group kettlebell conditioning class led by a coach in natural light',
     overview:
-      'Over forty classes a month capped at twelve people so the coach actually sees your posture, adjusts your load, and knows what you lifted last Tuesday. Built for progression rather than chaos.',
+      '18 weekly classes (70+ a month), each capped at twelve people so the coach actually sees your posture, adjusts your load, and knows what you lifted last Tuesday. Built for progression rather than chaos.',
     highlights: [
       'Barbell Foundations & Lower/Upper Strength blocks tracked week to week',
       'Kettlebell & Ergometer Conditioning sessions focused on sustainable work capacity',
       'Lunchtime and evening Yoga & Mobility classes designed for stiff desk shoulders and hips',
       'Zero booking penalties and beginner-accessible scaling on every session',
     ],
-    scheduleSummary: 'Morning (07:00), Lunchtime (12:30) & Evening (18:00–19:30) slots',
+    scheduleSummary:
+      'Morning (07:00–08:05), Lunchtime (12:30) & Evening (17:45–19:10) plus weekend slots',
     includedInPlans: [
+      'First visit: Free Day Pass',
+      'Day Pass (£10)',
+      'Flexi Pass: 10 visits (£40)',
       'Gym + Classes (£35/mo)',
       'Full: Single Martial Art (£60/mo)',
       'Full: All Martial Arts (£75/mo)',
-      'Flexi Pass (10 visits)',
     ],
-    leadCoach: 'Maya Patel · Conditioning & Mobility Lead',
-    timetableCategory: 'Conditioning',
+    leadCoach: 'Maya Patel & Callum Reid',
+    visitCtaLabel: 'Book free first visit',
+    timetableCategory: 'All',
   },
   {
     id: 'martial-arts',
     indexLabel: 'N°03',
     title: 'Martial Arts',
     shortDescription:
-      'Karate, kickboxing and more with our resident clubs. Kids to adults, white belt to black.',
+      'Karate and kickboxing with our resident clubs. Adult classes, white belt to black.',
     tag: 'Club nights',
     image: disciplineMartialArtsImg,
     imageAlt: 'Martial arts students training pad work on canvas dojo mats',
     overview:
-      'Home to longstanding independent East London clubs teaching traditional Kyokushin/Shotokan karate, Dutch-style kickboxing, and grappling fundamentals on dedicated canvas mats.',
+      'Home to longstanding independent East London clubs teaching traditional Shotokan and Kyokushin karate alongside Dutch-style kickboxing on dedicated canvas mats.',
     highlights: [
       'Resident black-belt sensei and competitive ring coaches with decades on the mat',
       'Structured belt gradings alongside welcoming beginner fundamentals nights',
       'Pad work, footwork, technical sparring (strictly optional), and conditioning',
-      'Loan gloves and shin guards available for your first free trial session',
+      'Loan gloves and pads available for your free first visit or day-pass session',
     ],
-    scheduleSummary: 'Evening club nights Mon–Fri plus Saturday morning open mat & grading prep',
+    scheduleSummary: 'Evening club nights Mon–Thu plus Saturday morning open mat & grading prep',
     includedInPlans: [
+      'First visit: Free Day Pass',
+      'Day Pass (£10)',
       'Full: Single Martial Art (£60/mo)',
       'Full: All Martial Arts (£75/mo)',
-      'Day Pass (£10)',
     ],
     leadCoach: 'Sensei Kenji Sato & Tomoko Byrne',
+    visitCtaLabel: 'Book free first visit',
     timetableCategory: 'Martial Arts',
   },
   {
@@ -253,14 +264,15 @@ export const DISCIPLINES: DisciplineItem[] = [
     highlights: [
       'Comprehensive movement, posture, and strength baseline in your first session',
       'Individualized 8-week training blocks with direct coach check-ins',
-      'Seamless handoff with our in-house osteopaths when rehab overlaps training',
+      'Seamless handoff with our in-house osteopath and physiotherapist when rehab overlaps training',
       'Pay-as-you-go single sessions or monthly coaching blocks, never locked in',
     ],
     scheduleSummary: 'By appointment throughout staffed gym hours, seven days a week',
     includedInPlans: [
       'Available to all members and non-members by individual booking',
     ],
-    leadCoach: 'Callum Reid & Hannah Osei',
+    leadCoach: 'Callum Reid, Maya Patel & Tomoko Byrne',
+    visitCtaLabel: 'Enquire or book visit',
   },
   {
     id: 'therapies',
@@ -284,7 +296,7 @@ export const DISCIPLINES: DisciplineItem[] = [
       'Member concession rates available on 45-min and 60-min clinic bookings',
     ],
     leadCoach: 'Dr. David Mensah (M.Ost) & Clara Vance (MCSP)',
-    timetableCategory: 'Yoga & Mobility',
+    visitCtaLabel: 'Enquire or book visit',
   },
 ];
 
@@ -292,19 +304,19 @@ export const DISCIPLINES: DisciplineItem[] = [
 export const PASS_OPTIONS: PassOption[] = [
   {
     id: 'flexi-pass',
-    label: 'Flexi Pass: ten visits, gym + classes',
+    label: 'Flexi Pass: ten visits, gym + fitness classes',
     priceLabel: '£40',
     interestValue: 'Flexi Pass: 10 visits (£40)',
   },
   {
     id: 'day-pass',
-    label: 'Day Pass: one visit, everything',
+    label: 'Day Pass: one visit, everything (inc. martial arts)',
     priceLabel: '£10',
     interestValue: 'Day Pass (£10)',
   },
   {
     id: 'first-visit',
-    label: 'First visit: come and look around',
+    label: 'First visit: full day pass (gym, classes or martial arts)',
     priceLabel: 'Free',
     interestValue: 'First visit: Free Day Pass',
     isFree: true,
@@ -354,6 +366,7 @@ export const TRAINERS: TrainerProfile[] = [
     ],
     credentials: 'UKSCA Accredited · British Weight Lifting Lv.2',
     availability: 'Mon–Wed, Fri & Sat · Morning and evening floor shifts',
+    visitCtaLabel: 'Book free session',
     timetableCategory: 'Strength',
     defaultPassGoal: 'Strength floor & free weights',
   },
@@ -398,7 +411,8 @@ export const TRAINERS: TrainerProfile[] = [
       },
     ],
     credentials: 'FRCms Mobility Specialist · 500hr Yoga Alliance',
-    availability: 'Mon–Wed, Fri & Sun · Morning, lunchtime and evening slots',
+    availability: 'Mon–Fri & Sun · Morning, lunchtime and evening slots',
+    visitCtaLabel: 'Book free session',
     timetableCategory: 'Conditioning',
     defaultPassGoal: 'Group classes & conditioning',
   },
@@ -418,7 +432,7 @@ export const TRAINERS: TrainerProfile[] = [
       'Traditional Shotokan & Kyokushin basics',
       'Kata structure, balance & hip power',
       'Partner timing & pad fundamentals',
-      'Adult & junior belt grading prep',
+      'Adult kyu & dan belt grading prep',
     ],
     expertise: [
       'Three decades instructing East London dojo students from white belt to 3rd Dan',
@@ -444,6 +458,7 @@ export const TRAINERS: TrainerProfile[] = [
     ],
     credentials: '5th Dan Black Belt · Resident Club Lead',
     availability: 'Mon & Wed evenings · Sat morning open mat',
+    visitCtaLabel: 'Book free session',
     timetableCategory: 'Martial Arts',
     defaultPassGoal: 'Martial arts (Karate / Kickboxing)',
   },
@@ -489,6 +504,7 @@ export const TRAINERS: TrainerProfile[] = [
     ],
     credentials: 'WAKO Level 3 Coach · First Aid & Safeguarding',
     availability: 'Tue & Thu evenings · Private daytime pad slots by arrangement',
+    visitCtaLabel: 'Book free session',
     timetableCategory: 'Martial Arts',
     defaultPassGoal: 'Martial arts (Karate / Kickboxing)',
   },
@@ -534,7 +550,7 @@ export const TRAINERS: TrainerProfile[] = [
     ],
     credentials: 'M.Ost (Hons) · GOsC Registered Practitioner',
     availability: 'Tue–Sat · Daytime and early evening clinic hours',
-    timetableCategory: 'Yoga & Mobility',
+    visitCtaLabel: 'Enquire or book visit',
     defaultPassGoal: 'Physiotherapy or osteopathy',
   },
   {
@@ -579,6 +595,7 @@ export const TRAINERS: TrainerProfile[] = [
     ],
     credentials: 'MSc Physiotherapy · MCSP · HCPC Registered',
     availability: 'Tue, Thu, Fri & Sat · Clinic hours & Thu 18:15 class',
+    visitCtaLabel: 'Enquire or book visit',
     timetableCategory: 'Yoga & Mobility',
     defaultPassGoal: 'Physiotherapy or osteopathy',
   },
@@ -616,7 +633,7 @@ export const MEMBER_LETTERS: MemberLetter[] = [
 export const FAQS: FaqItem[] = [
   {
     id: 'contracts',
-    category: 'Memberships',
+    category: 'Membership',
     question: 'Are there really no contracts, joining fees, or admin fees?',
     answer:
       'None at all. Every membership rolls month to month from the day you join. If your job moves or life changes, let us know before your next billing date and you are free to leave with zero cancellation penalties.',
@@ -626,14 +643,14 @@ export const FAQS: FaqItem[] = [
     category: 'First Visit',
     question: 'What is included in my free first day pass?',
     answer:
-      'Your first visit is completely free. Come down to Copperfield Mews, meet the team on the desk, use the strength floor, or jump into a scheduled class on the timetable. No hard sell at the end.',
+      'Your first visit is completely free. Come down to Copperfield Mews, meet the team on the desk, use the strength floor, or join a scheduled class or martial arts session on the timetable. No hard sell at the end.',
   },
   {
     id: 'martial-arts-gear',
     category: 'Martial Arts',
     question: 'Do I need my own gi or gloves for a first martial arts class?',
     answer:
-      'No. Wear comfortable training kit without zips or pockets and bring water. We have clean loan pads and gloves on site for trial sessions; once you settle in, your coach can advise on the right kit.',
+      'No. Wear comfortable training kit without zips or pockets and bring water. We have clean loan pads and gloves on site for your free first visit or day-pass session; once you settle in, your coach can advise on the right kit.',
   },
   {
     id: 'therapies-access',

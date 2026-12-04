@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
+import MembershipGuide from '@/components/MembershipGuide';
 import MembershipsSection from '@/components/MembershipsSection';
 import SubpageShell from '@/components/SubpageShell';
 import { buildPageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Membership Plans & Passes',
+  title: 'Membership Plans, Matrix & Passes',
   description:
-    'Month-to-month gym memberships from £35/month, Flexi 10-visit passes, £10 day passes, and free first-visit passes. Zero contracts, zero joining fees.',
+    'Compare rolling memberships (£35 to £75/mo), 10-visit Flexi Passes, £10 day passes, and Free First Day Passes side by side. Zero contracts or joining fees.',
   path: '/membership',
 });
 
@@ -19,6 +20,7 @@ export default function MembershipPage() {
       ]}
     >
       <MembershipsSection headingLevel="h1" />
+      <MembershipGuide />
     </SubpageShell>
   );
 }

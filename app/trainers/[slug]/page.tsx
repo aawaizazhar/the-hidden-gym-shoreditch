@@ -211,7 +211,7 @@ export default async function TrainerDetailPage({
                 href={bookHref}
                 className="group inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 bg-[#16150F] text-[#F3F1EA] font-mono text-[11px] tracking-[0.14em] uppercase hover:bg-[#E44E12] transition-colors"
               >
-                <span>Book free session</span>
+                <span>{trainer.visitCtaLabel}</span>
                 <ArrowRight
                   className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
                   strokeWidth={1.7}

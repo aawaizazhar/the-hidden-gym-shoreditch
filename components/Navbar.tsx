@@ -20,7 +20,6 @@ const TRACKED_SECTIONS: { id: string; route: string }[] = [
   { id: 'timetable', route: '/timetable' },
   { id: 'memberships', route: '/membership' },
   { id: 'trainers', route: '/trainers' },
-  { id: 'letters', route: '/letters' },
   { id: 'faq', route: '/questions' },
   { id: 'visit', route: '/contact' },
 ];
@@ -231,22 +230,22 @@ export default function Navbar() {
                       );
                     })}
                     <Link
-                      href="/letters"
+                      href="/first-visit"
                       onClick={() => setDrawerOpen(false)}
                       aria-current={
-                        isRouteActive('/letters') ? 'page' : undefined
+                        isRouteActive('/first-visit') ? 'page' : undefined
                       }
                       className={`group flex items-baseline justify-between py-3.5 border-b border-[rgba(22,21,15,0.14)] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E44E12] ${
-                        isRouteActive('/letters')
+                        isRouteActive('/first-visit')
                           ? 'text-[#E44E12]'
                           : 'text-[#16150F] hover:text-[#E44E12]'
                       }`}
                     >
                       <span className="font-serif text-2xl inline-block transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1 motion-reduce:transition-none">
-                        Letters
+                        First Visit
                       </span>
-                      <span className="font-mono text-[11px] tracking-[0.14em] text-[#E44E12]">
-                        06
+                      <span className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#E44E12]">
+                        Guide
                       </span>
                     </Link>
                     <Link

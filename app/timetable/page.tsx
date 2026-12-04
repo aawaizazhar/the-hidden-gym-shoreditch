@@ -10,7 +10,7 @@ import { buildPageMetadata } from '@/lib/seo';
 export const metadata: Metadata = buildPageMetadata({
   title: 'Weekly Class Timetable',
   description:
-    'Over forty small-group strength, conditioning, yoga, mobility, karate, and kickboxing sessions a month in Shoreditch. Filter by day or discipline.',
+    '18 weekly small-group strength, conditioning, yoga, mobility, karate, and kickboxing sessions (70+ a month) in Shoreditch. Filter by day or discipline.',
   path: '/timetable',
 });
 

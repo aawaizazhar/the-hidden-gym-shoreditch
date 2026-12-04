@@ -69,6 +69,16 @@ export async function POST(request: NextRequest) {
     year: 'numeric',
   });
 
+  const isEnquiryGoal =
+    goal === 'Physiotherapy or osteopathy' ||
+    goal === 'Personal training (1 : 1)';
+  const isFreeFirstVisit = !isEnquiryGoal && validInterest === INTEREST_OPTIONS[0];
+  const message = isEnquiryGoal
+    ? `Your ${goal.toLowerCase()} enquiry (${passCode}) is logged for ${name}. Show this code at Copperfield Mews reception within 14 days or call 020 7946 0418; clinic and 1:1 session fees are agreed directly with your practitioner.`
+    : isFreeFirstVisit
+      ? `Your free first day pass (${passCode}) is reserved for ${name}. Show this code at Copperfield Mews reception within 14 days.`
+      : `Your reception visit for ${validInterest} (${passCode}) is reserved for ${name}. Show this code at Copperfield Mews reception within 14 days; nothing is charged online.`;
+
   return NextResponse.json(
     {
       ok: true,
@@ -80,7 +90,7 @@ export async function POST(request: NextRequest) {
         goal,
         interest: validInterest,
       },
-      message: `Your free day pass (${passCode}) is reserved for ${name}. Show this code at Copperfield Mews reception within 14 days.`,
+      message,
     },
     { status: 201 }
   );

@@ -29,7 +29,7 @@ export default function StructuredData() {
         url: siteUrl,
         telephone: '+442079460418',
         email: VISIT_INFO.emailDisplay,
-        priceRange: '£10 - £75',
+        priceRange: 'Free first visit · £10 - £75',
         address: {
           '@type': 'PostalAddress',
           streetAddress: `${VISIT_INFO.addressLines[0]}, ${VISIT_INFO.addressLines[1]}`,
@@ -105,24 +105,30 @@ export default function StructuredData() {
           {
             '@type': 'ListItem',
             position: 2,
+            name: 'First Visit Guide',
+            item: `${siteUrl}/first-visit`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
             name: 'Weekly Timetable',
             item: `${siteUrl}/timetable`,
           },
           {
             '@type': 'ListItem',
-            position: 3,
-            name: 'Memberships',
+            position: 4,
+            name: 'Membership',
             item: `${siteUrl}/membership`,
           },
           {
             '@type': 'ListItem',
-            position: 4,
+            position: 5,
             name: 'Trainers',
             item: `${siteUrl}/trainers`,
           },
           {
             '@type': 'ListItem',
-            position: 5,
+            position: 6,
             name: 'Visit & Free Day Pass',
             item: `${siteUrl}/contact`,
           },

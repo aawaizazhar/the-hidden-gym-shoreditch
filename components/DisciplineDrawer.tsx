@@ -218,7 +218,7 @@ export default function DisciplineDrawer({
                 onClick={() => onBookPass(discipline)}
                 className="flex-1 inline-flex items-center justify-center min-h-[44px] px-5 py-3 bg-[#16150F] text-[#F3F1EA] font-mono text-[11px] tracking-[0.14em] uppercase hover:bg-[#E44E12] active:scale-[0.985] transition-[color,background-color,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer"
               >
-                Book free first visit →
+                {discipline.visitCtaLabel} →
               </button>
               {discipline.timetableCategory && (
                 <button
@@ -226,7 +226,9 @@ export default function DisciplineDrawer({
                   onClick={() => onViewTimetable(discipline)}
                   className="inline-flex items-center justify-center min-h-[44px] px-5 py-3 border border-[#16150F] text-[#16150F] font-mono text-[11px] tracking-[0.14em] uppercase hover:bg-[#16150F] hover:text-[#F3F1EA] active:scale-[0.985] transition-[color,background-color,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer"
                 >
-                  See timetable
+                  {discipline.timetableCategory === 'All'
+                    ? 'See full timetable'
+                    : 'See timetable'}
                 </button>
               )}
             </div>

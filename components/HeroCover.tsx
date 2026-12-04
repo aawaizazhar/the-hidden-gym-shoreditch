@@ -31,8 +31,8 @@ export default function HeroCover() {
           <div className="space-y-6 max-w-[52ch] min-w-0 animate-hero-copy">
             <p className="text-[clamp(1.05rem,1.45vw,1.25rem)] leading-[1.55] text-[#16150F]">
               An independent gym three minutes from Shoreditch High Street. A
-              serious strength floor, forty-plus classes, martial arts and proper
-              therapies under one roof, with{' '}
+              serious strength floor, 18 weekly classes (70+ a month), martial
+              arts and proper therapies under one roof, with{' '}
               <strong className="font-semibold">
                 no contracts, no joining fees, no admin fees.
               </strong>

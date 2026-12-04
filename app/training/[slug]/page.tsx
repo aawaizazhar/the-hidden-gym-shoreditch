@@ -10,10 +10,12 @@ import {
 } from 'lucide-react';
 import EditorialImage from '@/components/EditorialImage';
 import SubpageShell from '@/components/SubpageShell';
+import { DISCIPLINE_DEEP_DIVES } from '@/data/expandedContent';
 import {
   DISCIPLINES,
   DISCIPLINE_GOAL_MAP,
   INTEREST_OPTIONS,
+  TIMETABLE_SESSIONS,
   getDisciplineBySlug,
   getTrainersForDiscipline,
 } from '@/data/gymData';
@@ -57,6 +59,12 @@ export default async function TrainingDetailPage({
   }
 
   const relatedTrainers = getTrainersForDiscipline(discipline);
+  const deepDive = DISCIPLINE_DEEP_DIVES[discipline.id];
+  const matchingSessions = deepDive
+    ? TIMETABLE_SESSIONS.filter((session) =>
+        deepDive.relatedTimetableCategories.includes(session.category)
+      )
+    : [];
   const siblingDisciplines = DISCIPLINES.filter(
     (item) => item.id !== discipline.id
   );
@@ -65,6 +73,12 @@ export default async function TrainingDetailPage({
   const contactHref = `/contact?goal=${encodeURIComponent(
     contactGoal
   )}&interest=${encodeURIComponent(INTEREST_OPTIONS[0])}`;
+  const timetableTryHref =
+    discipline.id === 'therapies'
+      ? `/contact?goal=${encodeURIComponent(
+          'Group classes & conditioning'
+        )}&interest=${encodeURIComponent(INTEREST_OPTIONS[0])}`
+      : contactHref;
 
   return (
     <SubpageShell
@@ -175,7 +189,7 @@ export default async function TrainingDetailPage({
                 href={contactHref}
                 className="group inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 bg-[#16150F] text-[#F3F1EA] font-mono text-[11px] tracking-[0.14em] uppercase hover:bg-[#E44E12] transition-colors"
               >
-                <span>Book free first visit</span>
+                <span>{discipline.visitCtaLabel}</span>
                 <ArrowRight
                   className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
                   strokeWidth={1.7}
@@ -183,12 +197,18 @@ export default async function TrainingDetailPage({
               </Link>
               {discipline.timetableCategory && (
                 <Link
-                  href={`/timetable?category=${encodeURIComponent(
-                    discipline.timetableCategory
-                  )}`}
+                  href={
+                    discipline.timetableCategory === 'All'
+                      ? '/timetable'
+                      : `/timetable?category=${encodeURIComponent(
+                          discipline.timetableCategory
+                        )}`
+                  }
                   className="inline-flex items-center justify-center min-h-[46px] px-6 py-3 border border-[#16150F] text-[#16150F] font-mono text-[11px] tracking-[0.14em] uppercase hover:bg-[#16150F] hover:text-[#F3F1EA] transition-colors"
                 >
-                  See {discipline.timetableCategory} timetable
+                  {discipline.timetableCategory === 'All'
+                    ? 'See full timetable'
+                    : `See ${discipline.timetableCategory} timetable`}
                 </Link>
               )}
             </div>
@@ -236,6 +256,121 @@ export default async function TrainingDetailPage({
             )}
           </div>
         </div>
+
+        {deepDive && (
+          <section className="mt-[clamp(48px,6vw,84px)] pt-8 border-t border-[rgba(22,21,15,0.18)] grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14">
+            <div className="space-y-6">
+              <div>
+                <p className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#E44E12]">
+                  How a session runs
+                </p>
+                <ol className="mt-4 border-b border-[rgba(22,21,15,0.16)]">
+                  {deepDive.sessionStructure.map((step, idx) => (
+                    <li
+                      key={step}
+                      className="py-3.5 border-t border-[rgba(22,21,15,0.16)] flex items-baseline gap-4 text-[0.96rem] leading-relaxed text-[#16150F]"
+                    >
+                      <span className="font-mono text-[11px] tracking-[0.12em] uppercase text-[#E44E12] shrink-0 tabular-nums">
+                        0{idx + 1}
+                      </span>
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+
+              <div className="border border-[rgba(22,21,15,0.18)] bg-[#EBE7DC]/50 p-5 space-y-2.5">
+                <p className="font-mono text-[10.5px] tracking-[0.14em] uppercase text-[#6E6A5E]">
+                  Who it suits &amp; day one
+                </p>
+                <p className="text-[0.95rem] leading-relaxed text-[#16150F]">
+                  {deepDive.whoItSuits}
+                </p>
+                <p className="text-[0.92rem] leading-relaxed text-[#6E6A5E]">
+                  {deepDive.firstVisitPath}
+                </p>
+                <div className="pt-1">
+                  <Link
+                    href="/first-visit"
+                    className="inline-flex items-center gap-1.5 font-mono text-[10.5px] tracking-[0.14em] uppercase text-[#16150F] border-b border-[#16150F] pb-0.5 hover:text-[#E44E12] hover:border-[#E44E12] transition-colors"
+                  >
+                    <span>Read full first visit guide</span>
+                    <ArrowRight className="w-3 h-3" strokeWidth={1.7} />
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <p className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#E44E12]">
+                Room setup &amp; details
+              </p>
+              <ul className="mt-4 border-b border-[rgba(22,21,15,0.16)]">
+                {deepDive.facilitySpecs.map((spec) => (
+                  <li
+                    key={spec}
+                    className="py-3.5 border-t border-[rgba(22,21,15,0.16)] flex items-start gap-3 text-[0.96rem] leading-relaxed text-[#16150F]"
+                  >
+                    <Check
+                      className="w-4 h-4 text-[#E44E12] shrink-0 mt-1"
+                      strokeWidth={2}
+                    />
+                    <span>{spec}</span>
+                  </li>
+                ))}
+              </ul>
+
+              {matchingSessions.length > 0 && (
+                <div className="mt-8">
+                  <div className="flex items-baseline justify-between gap-4 mb-3">
+                    <p className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#6E6A5E]">
+                      On this week&apos;s timetable
+                    </p>
+                    <Link
+                      href={
+                        discipline.timetableCategory &&
+                        discipline.timetableCategory !== 'All'
+                          ? `/timetable?category=${encodeURIComponent(
+                              discipline.timetableCategory
+                            )}`
+                          : '/timetable'
+                      }
+                      className="font-mono text-[10.5px] tracking-[0.12em] uppercase text-[#16150F] hover:text-[#E44E12] transition-colors whitespace-nowrap"
+                    >
+                      All sessions →
+                    </Link>
+                  </div>
+                  <ul className="border-b border-[rgba(22,21,15,0.16)]">
+                    {matchingSessions.map((session) => (
+                      <li
+                        key={session.id}
+                        className="py-3 border-t border-[rgba(22,21,15,0.16)] flex flex-wrap items-center justify-between gap-2 text-sm"
+                      >
+                        <div className="min-w-0">
+                          <span className="font-mono text-[11px] uppercase text-[#E44E12] mr-2.5 tabular-nums">
+                            {session.day} {session.startTime}
+                          </span>
+                          <span className="font-serif text-[1.05rem] text-[#16150F]">
+                            {session.title}
+                          </span>
+                          <span className="block sm:inline font-mono text-[10.5px] uppercase text-[#6E6A5E] sm:ml-2.5">
+                            {session.coach}
+                          </span>
+                        </div>
+                        <Link
+                          href={timetableTryHref}
+                          className="font-mono text-[10.5px] tracking-[0.12em] uppercase text-[#16150F] border-b border-[rgba(22,21,15,0.3)] hover:text-[#E44E12] hover:border-[#E44E12] transition-colors whitespace-nowrap"
+                        >
+                          Try free →
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
 
         <nav
           aria-label="Other training disciplines"

@@ -67,10 +67,14 @@ export default function EthosSection({
             {ETHOS_STATS.map((stat, index) => (
               <div
                 key={stat.label}
-                className={`pt-5 pb-2 pr-4 border-[rgba(22,21,15,0.18)] ${
-                  index % 2 === 0 ? 'border-r' : 'border-r-0 md:border-r'
-                } ${
-                  index === ETHOS_STATS.length - 1 ? 'md:border-r-0' : ''
+                className={`pt-5 pb-2 border-[rgba(22,21,15,0.18)] ${
+                  index % 2 === 0
+                    ? 'pl-0 pr-4 border-r'
+                    : 'pl-5 pr-0 border-r-0 md:border-r md:pr-4'
+                } ${index > 0 ? 'md:pl-6' : ''} ${
+                  index === ETHOS_STATS.length - 1
+                    ? 'md:border-r-0 md:pr-0'
+                    : ''
                 } ${index < 2 ? 'border-b md:border-b-0 pb-5 md:pb-2' : ''}`}
               >
                 <RevealOnScroll delayMs={index * 55}>
@@ -106,6 +110,12 @@ export default function EthosSection({
                   >
                     →
                   </span>
+                </Link>
+                <Link
+                  href="/first-visit"
+                  className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#6E6A5E] hover:text-[#16150F] transition-colors duration-200 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E44E12]"
+                >
+                  First visit guide
                 </Link>
                 <Link
                   href="/membership"

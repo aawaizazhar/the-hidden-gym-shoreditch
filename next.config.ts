@@ -79,6 +79,11 @@ const nextConfig: NextConfig = {
         destination: '/timetable',
         permanent: true,
       },
+      {
+        source: '/letters',
+        destination: '/#letters',
+        permanent: true,
+      },
     ];
   },
   async headers() {

@@ -37,6 +37,12 @@ export default function NotFound() {
             Trainers
           </Link>
           <Link
+            href="/first-visit"
+            className="inline-flex items-center min-h-[44px] px-4 py-2.5 border border-[rgba(22,21,15,0.22)] font-mono text-[11px] tracking-[0.14em] uppercase text-[#16150F] hover:border-[#16150F] hover:text-[#E44E12] transition-colors"
+          >
+            First Visit
+          </Link>
+          <Link
             href="/contact"
             className="inline-flex items-center min-h-[44px] px-4 py-2.5 border border-[rgba(22,21,15,0.22)] font-mono text-[11px] tracking-[0.14em] uppercase text-[#16150F] hover:border-[#16150F] hover:text-[#E44E12] transition-colors"
           >

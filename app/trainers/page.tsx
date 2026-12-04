@@ -6,7 +6,7 @@ import { buildPageMetadata } from '@/lib/seo';
 export const metadata: Metadata = buildPageMetadata({
   title: 'Trainers & Practitioners',
   description:
-    'Meet the strength coaches, conditioning leads, martial arts instructors, osteopaths, and sports physiotherapists at The Hidden Gym in London E2.',
+    'Meet the strength coach, conditioning lead, martial arts instructors, in-house osteopath, and sports physiotherapist at The Hidden Gym in London E2.',
   path: '/trainers',
 });
 
